@@ -6,5 +6,11 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // Os arquivos dividem o mesmo banco, então rodam um de cada vez.
+    fileParallelism: false,
+    env: {
+      NODE_ENV: 'test',
+      MONGO_URL: 'mongodb://localhost:27017/health-diary-test',
+    },
   },
 });

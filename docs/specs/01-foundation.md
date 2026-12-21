@@ -33,8 +33,8 @@ test/assert-test-database.ts      recusa banco que não seja de teste
 
 **Produz:** `MONGO_URL` em `Env`; `assertTestDatabase(url: string): void`; `createTestApp(controllers?: Type[]): Promise<INestApplication<App>>`.
 
-- [ ] Instalar `@nestjs/mongoose` e `mongoose`.
-- [ ] Testes em `src/env.spec.ts`. `MONGO_URL` é obrigatória, então os testes atuais passam a informá-la:
+- [x] Instalar `@nestjs/mongoose` e `mongoose`.
+- [x] Testes em `src/env.spec.ts`. `MONGO_URL` é obrigatória, então os testes atuais passam a informá-la:
 
 ```ts
 it.each([
@@ -54,15 +54,15 @@ it.each(['mongodb://localhost:27017/app', 'mongodb+srv://u:p@cluster.example.net
 );
 ```
 
-- [ ] Teste em `test/assert-test-database.spec.ts`: `mongodb://localhost:27017/health-diary-test` passa; `mongodb://localhost:27017/health-diary` lança erro.
-- [ ] Teste e2e em `test/app.e2e-spec.ts`: a conexão obtida com `getConnectionToken()` tem `readyState` 1 e `name` igual a `health-diary-test`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar `MongooseModule.forRootAsync` lendo a URL do `ConfigService`, com `serverSelectionTimeoutMS: 5000`, `retryAttempts: 3` e `retryDelay: 1000`. No padrão do driver, a API fica 30 segundos sem mostrar nada quando o banco está fora do ar.
-- [ ] `vitest.config.e2e.ts`: `env` com `NODE_ENV` e `MONGO_URL` de teste; `fileParallelism: false`, porque os arquivos dividem o mesmo banco.
-- [ ] `main.ts`: `app.enableShutdownHooks()`, para fechar a conexão ao encerrar.
-- [ ] `.env.example`: `MONGO_URL=mongodb://localhost:27017/health-diary`.
-- [ ] Verificar: testes passam; com o Mongo fora do ar, a API registra o erro de conexão em poucos segundos e termina com código 1.
-- [ ] Commit: `feat: conexão com o MongoDB`.
+- [x] Teste em `test/assert-test-database.spec.ts`: `mongodb://localhost:27017/health-diary-test` passa; `mongodb://localhost:27017/health-diary` lança erro.
+- [x] Teste e2e em `test/app.e2e-spec.ts`: a conexão obtida com `getConnectionToken()` tem `readyState` 1 e `name` igual a `health-diary-test`.
+- [x] Rodar e ver falhar.
+- [x] Implementar `MongooseModule.forRootAsync` lendo a URL do `ConfigService`, com `serverSelectionTimeoutMS: 5000`, `retryAttempts: 3` e `retryDelay: 1000`. No padrão do driver, a API fica 30 segundos sem mostrar nada quando o banco está fora do ar.
+- [x] `vitest.config.e2e.ts`: `env` com `NODE_ENV` e `MONGO_URL` de teste; `fileParallelism: false`, porque os arquivos dividem o mesmo banco.
+- [x] `main.ts`: `app.enableShutdownHooks()`, para fechar a conexão ao encerrar.
+- [x] `.env.example`: `MONGO_URL=mongodb://localhost:27017/health-diary`.
+- [x] Verificar: testes passam; com o Mongo fora do ar, a API registra o erro de conexão em poucos segundos e termina com código 1.
+- [x] Commit: `feat: conexão com o MongoDB`.
 
 ## Tarefa 2: formato único de erro
 
