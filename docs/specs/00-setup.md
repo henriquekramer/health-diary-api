@@ -56,7 +56,7 @@ npx @nestjs/cli@12 new health-diary-api --type esm --package-manager npm --skip-
 
 **Produz:** `HealthModule`; `HealthController.check(): { status: string }`.
 
-- [ ] Trocar o conteúdo de `test/app.e2e-spec.ts` pelos testes:
+- [x] Trocar o conteúdo de `test/app.e2e-spec.ts` pelos testes:
 
 ```ts
 it('GET /health responde ok', () =>
@@ -66,12 +66,12 @@ it('rota inexistente responde 404', () =>
   request(app.getHttpServer()).get('/nao-existe').expect(404));
 ```
 
-- [ ] Rodar `npm run test:e2e`: o primeiro falha com 404.
-- [ ] Gerar com `nest g module health` e `nest g controller health`. Implementar `check()` com `@Get()`, devolvendo `{ status: 'ok' }`.
-- [ ] No `health.controller.spec.ts` gerado, afirmar `expect(controller.check()).toEqual({ status: 'ok' })`.
-- [ ] Apagar `app.controller.ts`, `app.controller.spec.ts` e `app.service.ts`. O `AppModule` passa a só importar `HealthModule`.
-- [ ] Verificar: `npm test` e `npm run test:e2e` passam.
-- [ ] Commit: `feat: health check`.
+- [x] Rodar `npm run test:e2e`: o primeiro falha com 404.
+- [x] Gerar com `nest g module health` e `nest g controller health`. Implementar `check()` com `@Get()`, devolvendo `{ status: 'ok' }`.
+- [x] No `health.controller.spec.ts` gerado, afirmar `expect(controller.check()).toEqual({ status: 'ok' })`.
+- [x] Apagar `app.controller.ts`, `app.controller.spec.ts` e `app.service.ts`. O `AppModule` passa a só importar `HealthModule`.
+- [x] Verificar: `npm test` e `npm run test:e2e` passam.
+- [x] Commit: `feat: health check`.
 
 ## Tarefa 3: variáveis de ambiente validadas
 
