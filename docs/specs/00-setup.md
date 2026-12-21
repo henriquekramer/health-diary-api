@@ -116,11 +116,11 @@ it('recusa NODE_ENV desconhecido', () => {
 
 **Você vai ver:** o Mongo no Docker e uma primeira conversa com ele pelo `mongosh`.
 
-- [ ] `docker-compose.yml` com o serviço `mongo`: imagem `mongo:8`, porta 27017 só em `127.0.0.1`, volume nomeado `mongo-data` em `/data/db` e healthcheck com `db.runCommand({ ping: 1 })` pelo `mongosh`.
-- [ ] Verificar: `docker compose up -d --wait` termina sem erro. Inserir um documento pelo `mongosh`, rodar `docker compose down` e `up` de novo, e confirmar que ele continua lá. Apagar o banco de teste no fim.
-- [ ] `README.md` nosso no lugar do gerado: o que é o projeto, stack, como rodar, scripts e link para o desenho.
-- [ ] Verificar de novo o comando completo da tarefa 1.
-- [ ] Commit: `chore: mongo local e README`. Push e PR para `main`.
+- [x] `docker-compose.yml` com o serviço `mongo`: imagem `mongo:8`, porta 27017 só em `127.0.0.1`, volume nomeado `mongo-data` em `/data/db` e healthcheck com `db.runCommand({ ping: 1 })` pelo `mongosh`.
+- [x] Verificar: `docker compose up -d --wait` termina sem erro. Inserir um documento pelo `mongosh`, rodar `docker compose down` e `up` de novo, e confirmar que ele continua lá. Apagar o banco de teste no fim.
+- [x] `README.md` nosso no lugar do gerado: o que é o projeto, stack, como rodar, scripts e link para o desenho.
+- [x] Verificar de novo o comando completo da tarefa 1.
+- [x] Commit: `chore: mongo local e README`. Push e PR para `main`.
 
 ---
 
