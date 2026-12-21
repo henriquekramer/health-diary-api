@@ -84,8 +84,8 @@ it('rota inexistente responde 404', () =>
 | `NODE_ENV` | `development`, `test` ou `production` | `development` |
 | `PORT` | inteiro de 1 a 65535 | `3000` |
 
-- [ ] Instalar `@nestjs/config` e `zod`.
-- [ ] Escrever `src/env.spec.ts`:
+- [x] Instalar `@nestjs/config` e `zod`.
+- [x] Escrever `src/env.spec.ts`:
 
 ```ts
 it('usa os padrões quando nada é informado', () => {
@@ -105,12 +105,12 @@ it('recusa NODE_ENV desconhecido', () => {
 });
 ```
 
-- [ ] Rodar `npm test`: falha porque `./env.js` não existe.
-- [ ] Implementar `src/env.ts` e registrar `ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema })` no `AppModule`.
-- [ ] Em `main.ts`, ler a porta por `ConfigService<Env, true>`, com `get('PORT', { infer: true })`.
-- [ ] Criar `.env.example` com as duas variáveis.
-- [ ] Verificar: testes passam; depois de `npm run build`, `PORT=abc node dist/main` mostra o erro de validação e termina com código 1; `PORT=3001 node dist/main` responde em `http://localhost:3001/health`.
-- [ ] Commit: `feat: variáveis de ambiente validadas`.
+- [x] Rodar `npm test`: falha porque `./env.js` não existe.
+- [x] Implementar `src/env.ts` e registrar `ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema })` no `AppModule`.
+- [x] Em `main.ts`, ler a porta por `ConfigService<Env, true>`, com `get('PORT', { infer: true })`.
+- [x] Criar `.env.example` com as duas variáveis.
+- [x] Verificar: testes passam; depois de `npm run build`, `PORT=abc node dist/main` mostra o erro de validação e termina com código 1; `PORT=3001 node dist/main` responde em `http://localhost:3001/health`.
+- [x] Commit: `feat: variáveis de ambiente validadas`.
 
 ## Tarefa 4: MongoDB local e README
 
