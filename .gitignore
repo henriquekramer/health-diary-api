@@ -7,6 +7,3 @@ coverage/
 !.env.example
 !.env.test.example
 .DS_Store
-
-# material de estudo pessoal
-docs/estudos.md

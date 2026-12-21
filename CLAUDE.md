@@ -1,10 +1,6 @@
 # CLAUDE.md
 
-Projeto de estudo de NestJS e MongoDB. Leia [docs/DESIGN.md](docs/DESIGN.md) para domínio, regras e fases. O plano de cada fase fica em `docs/specs/`.
-
-## Modo de trabalho
-
-O autor está aprendendo Nest e já conhece Express. Escreva o código em passos pequenos, explique em português os pontos importantes e pare ao fim de cada tarefa para dúvidas.
+API REST de diário de saúde com NestJS e MongoDB. Leia [docs/DESIGN.md](docs/DESIGN.md) para domínio, regras e fases. O plano de cada fase fica em `docs/specs/`.
 
 ## Convenções
 

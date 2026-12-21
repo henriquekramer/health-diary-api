@@ -2,16 +2,10 @@
 
 API REST em que pacientes com condições crônicas registram a própria saúde no dia a dia e compartilham os registros com quem cuida deles.
 
-## Por que este projeto
+## Por que NestJS e MongoDB
 
-É um projeto de **estudo de NestJS e MongoDB**, para quem já fez um projeto com Express e PostgreSQL (`medical-appointments-api`) e nunca usou Nest. O domínio foi escolhido porque exige o que cada tecnologia tem de próprio:
-
-- **MongoDB:** registros de formatos diferentes numa mesma linha do tempo, decisões de embutir ou referenciar, relatórios por agregação.
-- **NestJS:** módulos, injeção de dependência, guards com papéis e vínculo, pipes, filters; nos extras, eventos e tarefas agendadas.
-
-**Deu certo se**, ao final, o autor consegue explicar o papel de cada peça do Nest e por que cada dado foi modelado daquele jeito no Mongo.
-
-**Modo de trabalho:** Claude escreve o código em passos pequenos e explica os pontos importantes, comparando com o Express quando ajuda. Cada fase termina com o autor rodando, testando no Swagger e tirando dúvidas (na fase 0, ainda sem Swagger, pelo navegador).
+- **MongoDB:** registros de formatos diferentes convivem numa mesma linha do tempo, os dados lidos juntos ficam juntos, e os relatórios saem de agregações.
+- **NestJS:** módulos e injeção de dependência mantêm as funcionalidades separadas, e guards concentram as regras de acesso entre paciente e cuidador.
 
 ## Escopo
 
@@ -20,7 +14,7 @@ API REST em que pacientes com condições crônicas registram a própria saúde 
 
 **Fora do escopo:** front-end, e-mail ou push de verdade, refresh token, recuperação de senha, verificação de e-mail, exclusão de conta, edição de registros (apaga e cria de novo).
 
-**O que seria um fracasso:** virar um projeto complexo demais, com camadas e abstrações que escondem o Nest, ou código entregue sem explicação.
+**O que evitar:** camadas e abstrações além do que o domínio pede.
 
 **Dados:** somente fictícios. Os limites de saúde usados aqui são ilustrativos e não servem como orientação médica.
 
@@ -28,11 +22,11 @@ API REST em que pacientes com condições crônicas registram a própria saúde 
 
 | Abordagem | Ganha | Perde |
 | --- | --- | --- |
-| **1. Módulos por funcionalidade, uma coleção única de registros** (escolhida) | Estrutura padrão do Nest; linha do tempo numa consulta só | Exige aprender discriminators cedo |
+| **1. Módulos por funcionalidade, uma coleção única de registros** (escolhida) | Estrutura padrão do Nest; linha do tempo numa consulta só | Exige discriminators e validação por tipo |
 | 2. Mesmos módulos, uma coleção por tipo | Cada tipo é um CRUD simples | Linha do tempo junta várias coleções; código repetido |
-| 3. Camadas (domínio, casos de uso, repositórios) | Isola a regra do framework e do banco | Muitos arquivos; confunde o que é Nest e o que é arquitetura |
+| 3. Camadas (domínio, casos de uso, repositórios) | Isola a regra do framework e do banco | Muitos arquivos para o tamanho do domínio |
 
-A 1 foi escolhida por ser a que mais ensina as duas tecnologias sem complexidade extra.
+A 1 foi escolhida por aproveitar o modelo de documentos sem complexidade extra.
 
 ## Stack
 
@@ -124,7 +118,7 @@ Os três relatórios também aceitam `from` e `to`. Uma rota de criação por ti
 
 Uma branch e um PR por fase. Cada feature começa com uma spec curta em `docs/specs/NN-slug.md`, aprovada antes do código.
 
-| Fase | Entrega | O que ensina |
+| Fase | Entrega | Principais peças |
 | --- | --- | --- |
 | 0. Setup | Projeto Nest, configuração validada, Docker Compose, `/health` | CLI, módulos, controller, `ConfigModule` |
 | 1. Fundação | Conexão com o Mongo, validação global, formato de erro, Swagger, testes, CI | Pipes, exception filters, ciclo da requisição |

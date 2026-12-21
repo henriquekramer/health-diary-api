@@ -6,14 +6,11 @@
 
 **Abordagem:** partir do que `nest new` gera, tirar o que não usamos e trocar o exemplo por um módulo nosso. A conexão da API com o Mongo fica para a fase 1; aqui o banco só sobe.
 
-**Como executar:** uma tarefa por vez, na mesma sessão, explicando cada peça antes de passar à próxima (skill `superpowers:executing-plans`).
-
 ## Regras gerais
 
 - Node 24, NestJS 12, projeto ESM: imports relativos terminam em `.js`.
 - Código e rotas em inglês; mensagens e documentação em português.
 - `process.env` nunca é lido direto no código; sempre pelo `ConfigService`.
-- `docs/estudos.md` continua fora do Git.
 
 ## Arquivos ao final
 
@@ -34,8 +31,6 @@ docker-compose.yml                MongoDB local
 
 ## Tarefa 1: projeto gerado e enxuto
 
-**Você vai ver:** a CLI, o que cada arquivo gerado faz, por que o Nest precisa de build.
-
 - [x] Gerar, a partir da pasta `Desenvolvimento` (não sobrescreve `docs/` nem `.gitignore`):
 
 ```bash
@@ -51,8 +46,6 @@ npx @nestjs/cli@12 new health-diary-api --type esm --package-manager npm --skip-
 - [x] Commit: `chore: projeto NestJS`.
 
 ## Tarefa 2: `GET /health`
-
-**Você vai ver:** módulo, controller, decorators de rota, teste unitário e teste e2e.
 
 **Produz:** `HealthModule`; `HealthController.check(): { status: string }`.
 
@@ -74,8 +67,6 @@ it('rota inexistente responde 404', () =>
 - [x] Commit: `feat: health check`.
 
 ## Tarefa 3: variáveis de ambiente validadas
-
-**Você vai ver:** `ConfigModule` global e o `ConfigService`, a primeira injeção de dependência na prática.
 
 **Produz:** `envSchema` (Zod) e `type Env`, em `src/env.ts`.
 
@@ -114,8 +105,6 @@ it('recusa NODE_ENV desconhecido', () => {
 
 ## Tarefa 4: MongoDB local e README
 
-**Você vai ver:** o Mongo no Docker e uma primeira conversa com ele pelo `mongosh`.
-
 - [x] `docker-compose.yml` com o serviço `mongo`: imagem `mongo:8`, porta 27017 só em `127.0.0.1`, volume nomeado `mongo-data` em `/data/db` e healthcheck com `db.runCommand({ ping: 1 })` pelo `mongosh`.
 - [x] Verificar: `docker compose up -d --wait` termina sem erro. Inserir um documento pelo `mongosh`, rodar `docker compose down` e `up` de novo, e confirmar que ele continua lá. Apagar o banco de teste no fim.
 - [x] `README.md` nosso no lugar do gerado: o que é o projeto, stack, como rodar, scripts e link para o desenho.
@@ -139,4 +128,3 @@ O que mais provavelmente daria problema no uso, e onde está coberto:
 - `npm run start:dev` responde `{ "status": "ok" }` em `http://localhost:3000/health`.
 - Build, typecheck, lint, formatação e testes passam.
 - O Mongo sobe com `docker compose up -d`.
-- Você consegue explicar o que são módulo, controller e `ConfigService`.

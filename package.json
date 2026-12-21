@@ -1,7 +1,7 @@
 {
   "name": "health-diary-api",
   "version": "0.0.1",
-  "description": "API de diário de saúde (estudo de NestJS e MongoDB)",
+  "description": "API REST de diário de saúde com NestJS e MongoDB",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

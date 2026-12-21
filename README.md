@@ -2,7 +2,7 @@
 
 API REST em que pacientes com condições crônicas registram a própria saúde no dia a dia (pressão, glicemia, peso, sintomas e doses de remédio) e compartilham os registros com quem cuida deles.
 
-Projeto de estudo de **NestJS** e **MongoDB**, em construção por fases. O domínio, as regras e as fases estão em [docs/DESIGN.md](docs/DESIGN.md). Use somente dados fictícios.
+Em construção, por fases. O domínio, as regras e as fases estão em [docs/DESIGN.md](docs/DESIGN.md). Use somente dados fictícios.
 
 **Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Zod (variáveis de ambiente) · Vitest + Supertest.
 
