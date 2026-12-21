@@ -36,19 +36,19 @@ docker-compose.yml                MongoDB local
 
 **Você vai ver:** a CLI, o que cada arquivo gerado faz, por que o Nest precisa de build.
 
-- [ ] Gerar, a partir da pasta `Desenvolvimento` (não sobrescreve `docs/` nem `.gitignore`):
+- [x] Gerar, a partir da pasta `Desenvolvimento` (não sobrescreve `docs/` nem `.gitignore`):
 
 ```bash
 npx @nestjs/cli@12 new health-diary-api --type esm --package-manager npm --skip-git --no-observe --skip-skills --no-interactive
 ```
 
-- [ ] Remover o que não usamos: `AGENTS.md`, a dependência `@nestjs/mau` e o script `deploy` (serviço pago de deploy do Nest; usaremos o Render).
-- [ ] Criar `.nvmrc` com `24`; `engines.node` `>=24` no `package.json`.
-- [ ] `.prettierrc` com `printWidth` 100, como no projeto anterior; `.prettierignore` com `package-lock.json`, `dist/` e `docs/`.
-- [ ] Scripts: `typecheck` (`tsc --noEmit`), `format` (`prettier --write .`) e `format:check` (`prettier --check .`).
-- [ ] `CLAUDE.md` curto: aponta para o desenho e as specs, lista as regras gerais acima, os comandos de verificação e a documentação do Nest para consulta (`https://docs.nestjs.com/llms.txt`).
-- [ ] Verificar: `npm run build && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:e2e` passa inteiro, ainda com o "Hello World" de exemplo.
-- [ ] Commit: `chore: projeto NestJS`.
+- [x] Remover o que não usamos: `AGENTS.md`, a dependência `@nestjs/mau` e o script `deploy` (serviço pago de deploy do Nest; usaremos o Render).
+- [x] Criar `.nvmrc` com `24`; `engines.node` `>=24` no `package.json`.
+- [x] `.prettierrc` com `printWidth` 100, como no projeto anterior; `.prettierignore` com `package-lock.json`, `dist/` e `docs/`.
+- [x] Scripts: `typecheck` (`tsc --noEmit`), `format` (`prettier --write .`) e `format:check` (`prettier --check .`).
+- [x] `CLAUDE.md` curto: aponta para o desenho e as specs, lista as regras gerais acima, os comandos de verificação e a documentação do Nest para consulta (`https://docs.nestjs.com/llms.txt`).
+- [x] Verificar: `npm run build && npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:e2e` passa inteiro, ainda com o "Hello World" de exemplo.
+- [x] Commit: `chore: projeto NestJS`.
 
 ## Tarefa 2: `GET /health`
 
