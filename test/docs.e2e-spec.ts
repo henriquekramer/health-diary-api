@@ -42,6 +42,7 @@ describe('Documentação (e2e)', () => {
 
     const { get } = body.paths['/patients/{patientId}/records/{id}'];
     const { oneOf } = get.responses['200'].content['application/json'].schema;
+    const { records } = body.components.schemas.RecordPageDto.properties;
     const names = oneOf.map((schema: { $ref: string }) => schema.$ref.split('/').at(-1));
 
     expect(names).toEqual([
@@ -51,6 +52,7 @@ describe('Documentação (e2e)', () => {
       'SymptomRecordDto',
       'DoseRecordDto',
     ]);
+    expect(records).toMatchObject({ type: 'array', items: { oneOf } });
     for (const name of names) expect(body.components.schemas).toHaveProperty(name);
   });
 });

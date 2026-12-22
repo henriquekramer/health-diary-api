@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, getSchemaPath } from '@nestjs/swagger';
 import { DOSE_STATUSES, type DoseStatus, type RecordDocument } from '../record.schema.js';
 
 class BaseRecordDto {
@@ -51,6 +51,17 @@ export class DoseRecordDto extends BaseRecordDto {
 
 export type RecordDto =
   BloodPressureRecordDto | GlucoseRecordDto | WeightRecordDto | SymptomRecordDto | DoseRecordDto;
+
+/** Descreve no Swagger "um destes cinco formatos"; o tipo `RecordDto` não existe em execução. */
+export const ANY_RECORD_SCHEMA = {
+  oneOf: [
+    BloodPressureRecordDto,
+    GlucoseRecordDto,
+    WeightRecordDto,
+    SymptomRecordDto,
+    DoseRecordDto,
+  ].map((dto) => ({ $ref: getSchemaPath(dto) })),
+};
 
 export function toRecordDto(record: RecordDocument): RecordDto {
   const common = {

@@ -1,5 +1,15 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import {
   CreateBloodPressureDto,
   CreateDoseDto,
@@ -7,7 +17,9 @@ import {
   CreateSymptomDto,
   CreateWeightDto,
 } from './dto/create-record.dto.js';
+import { ListRecordsQueryDto, RecordPageDto } from './dto/list-records.dto.js';
 import {
+  ANY_RECORD_SCHEMA,
   BloodPressureRecordDto,
   DoseRecordDto,
   GlucoseRecordDto,
@@ -19,14 +31,6 @@ import {
 import { RecordParamsDto } from './dto/record-params.dto.js';
 import { PatientAccessGuard } from './patient-access.guard.js';
 import { RecordsService } from './records.service.js';
-
-const RECORD_DTOS = [
-  BloodPressureRecordDto,
-  GlucoseRecordDto,
-  WeightRecordDto,
-  SymptomRecordDto,
-  DoseRecordDto,
-];
 
 // Criar tem uma rota por tipo: cada uma valida o próprio corpo, e o tipo vem da rota.
 @Controller('patients/:patientId/records')
@@ -79,8 +83,18 @@ export class RecordsController {
     return toRecordDto(await this.records.create(patientId, { ...dto, type: 'dose' }));
   }
 
+  @Get()
+  @ApiOkResponse({ type: RecordPageDto })
+  async list(
+    @Param('patientId') patientId: string,
+    @Query() query: ListRecordsQueryDto,
+  ): Promise<RecordPageDto> {
+    const { records, total } = await this.records.list(patientId, query);
+    return { records: records.map(toRecordDto), page: query.page, limit: query.limit, total };
+  }
+
   @Get(':id')
-  @ApiOkResponse({ schema: { oneOf: RECORD_DTOS.map((dto) => ({ $ref: getSchemaPath(dto) })) } })
+  @ApiOkResponse({ schema: ANY_RECORD_SCHEMA })
   async getOne(@Param() { patientId, id }: RecordParamsDto): Promise<RecordDto> {
     return toRecordDto(await this.records.getById(patientId, id));
   }

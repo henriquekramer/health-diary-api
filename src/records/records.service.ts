@@ -8,6 +8,7 @@ import type {
   CreateSymptomDto,
   CreateWeightDto,
 } from './dto/create-record.dto.js';
+import type { ListRecordsQueryDto } from './dto/list-records.dto.js';
 import { type AnyRecord, HealthRecord, type RecordDocument } from './record.schema.js';
 
 export type NewRecord =
@@ -24,6 +25,25 @@ export class RecordsService {
   /** O Mongoose escolhe o schema pelo `type` e converte o id e a data para os tipos do banco. */
   create(patientId: string, record: NewRecord): Promise<RecordDocument> {
     return this.recordModel.create({ ...record, patientId });
+  }
+
+  /** Uma página da linha do tempo e quantos registros existem ao todo com os mesmos filtros. */
+  async list(
+    patientId: string,
+    { type, page, limit }: ListRecordsQueryDto,
+  ): Promise<{ records: RecordDocument[]; total: number }> {
+    const filter = { patientId, ...(type && { type }) };
+
+    const [records, total] = await Promise.all([
+      this.recordModel
+        .find(filter)
+        // O `_id` desempata: sem ele, registros do mesmo instante poderiam se repetir entre páginas.
+        .sort({ occurredAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit),
+      this.recordModel.countDocuments(filter),
+    ]);
+    return { records, total };
   }
 
   // Sempre `_id` e `patientId` juntos: só pelo `_id`, viria também o registro de outro paciente.

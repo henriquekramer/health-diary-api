@@ -52,7 +52,7 @@ src/records/record.schema.ts         índice novo
 - `ListRecordsQueryDto` com `type?`, `page` e `limit`; `RecordPageDto`
 - `RecordsService.list(patientId: string, query: ListRecordsQueryDto): Promise<{ records: RecordDocument[]; total: number }>`
 
-- [ ] Testes em `test/timeline.e2e-spec.ts`:
+- [x] Testes em `test/timeline.e2e-spec.ts`:
   1. sem registros, responde `{ records: [], page: 1, limit: 20, total: 0 }`;
   2. registros dos cinco tipos, criados fora de ordem, vêm do mais recente ao mais antigo, com o mesmo corpo da criação;
   3. `limit=2` divide cinco registros em páginas de 2, 2 e 1, sempre com `total: 5`; a página 4 vem vazia com `total: 5`;
@@ -61,11 +61,11 @@ src/records/record.schema.ts         índice novo
   6. registros de outro paciente não aparecem nem entram no `total`;
   7. respondem 400: `page=0`, `page=1.5`, `page=abc`, `page=`, `page=10001`, `limit=0`, `limit=101`, `type=mood`, `page=1&page=2` e `type=glucose&type=weight`;
   8. `patientId` alheio e conta de cuidador respondem 404; sem token, 401.
-- [ ] Trocar, em `test/records.e2e-spec.ts`, o índice esperado. Em `test/docs.e2e-spec.ts`, conferir que a rota mostra os cinco formatos dentro de `records`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. Query string é sempre texto: `@Type(() => Number)` converte `page` e `limit` antes da validação. A página e a contagem são duas consultas em paralelo, com o mesmo filtro.
-- [ ] Atualizar o índice em `docs/DESIGN.md`.
-- [ ] Commit: `feat: linha do tempo com paginação`.
+- [x] Trocar, em `test/records.e2e-spec.ts`, o índice esperado. Em `test/docs.e2e-spec.ts`, conferir que a rota mostra os cinco formatos dentro de `records`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. Query string é sempre texto: `@Type(() => Number)` converte `page` e `limit` antes da validação. A página e a contagem são duas consultas em paralelo, com o mesmo filtro.
+- [x] Atualizar o índice em `docs/DESIGN.md`.
+- [x] Commit: `feat: linha do tempo com paginação`.
 
 ## Tarefa 2: filtro por período no fuso do paciente
 

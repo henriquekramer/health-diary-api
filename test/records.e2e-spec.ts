@@ -311,9 +311,13 @@ describe('Registros (e2e)', () => {
     });
   });
 
-  it('tem índice por paciente e data', async () => {
+  it('tem índice por paciente e data, com desempate pelo id', async () => {
     const indexes = await recordsCollection().indexes();
 
-    expect(indexes.map((index) => index.key)).toContainEqual({ patientId: 1, occurredAt: -1 });
+    expect(indexes.map((index) => index.key)).toContainEqual({
+      patientId: 1,
+      occurredAt: -1,
+      _id: -1,
+    });
   });
 });
