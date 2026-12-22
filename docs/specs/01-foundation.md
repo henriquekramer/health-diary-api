@@ -132,12 +132,12 @@ it('descarta campos que o DTO não declara', async () => {
 
 **Produz:** `setupDocs(app: INestApplication): void` em `src/docs.ts`.
 
-- [ ] Instalar `@nestjs/swagger`.
-- [ ] Testes em `test/docs.e2e-spec.ts`: `GET /docs` responde 200 em HTML; `GET /docs-json` responde 200, com `info.title` igual a `Health Diary API` e a rota `/health` em `paths`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `DocumentBuilder` e `SwaggerModule.setup('docs', …)`; chamar em `main.ts` e no teste.
-- [ ] Ligar o plugin `@nestjs/swagger` no `nest-cli.json`, para os DTOs aparecerem na documentação sem um decorator por campo.
-- [ ] Commit: `feat: documentação no Swagger`.
+- [x] Instalar `@nestjs/swagger`.
+- [x] Testes em `test/docs.e2e-spec.ts`: `GET /docs` responde 200 em HTML; `GET /docs-json` responde 200, com `info.title` igual a `Health Diary API` e a rota `/health` em `paths`.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `DocumentBuilder` e `SwaggerModule.setup('docs', …)`; chamar em `main.ts` e no teste.
+- [x] Ligar o plugin `@nestjs/swagger` no `nest-cli.json`, para os DTOs aparecerem na documentação sem um decorator por campo.
+- [x] Commit: `feat: documentação no Swagger`.
 
 ## Tarefa 5: CI e README
 
