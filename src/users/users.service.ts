@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { User, type UserDocument } from './user.schema.js';
@@ -14,6 +14,13 @@ export class UsersService {
     const targets = data.role === 'patient' ? {} : undefined;
 
     return this.userModel.create({ ...data, targets });
+  }
+
+  /** O usuário do token. Se a conta não existe mais, o token não vale nada. */
+  async getById(id: string): Promise<UserDocument> {
+    const user = await this.userModel.findById(id);
+    if (!user) throw new UnauthorizedException();
+    return user;
   }
 
   /** Única consulta que traz o hash da senha. */

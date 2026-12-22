@@ -111,16 +111,16 @@ test/create-user.ts                 cadastra e devolve { token, user }
 
 **Produz:** `JwtAuthGuard`; `@Public()`; `@CurrentUser()`, que devolve `AuthUser = { id: string; role: Role }`; `UsersService.getById(id: string): Promise<UserDocument>`; `createUser(app, overrides?): Promise<{ token: string; user: UserDto }>`.
 
-- [ ] Testes em `test/users.e2e-spec.ts`:
+- [x] Testes em `test/users.e2e-spec.ts`:
   1. com token válido, responde 200 com o próprio usuário;
   2. respondem 401 `UNAUTHORIZED`: sem cabeçalho, `Bearer abc`, esquema `Basic`, token assinado com outro segredo e token expirado;
   3. token válido de usuário que não existe mais responde 401;
   4. `/health` e `/docs` continuam abertos, e rota inexistente continua 404.
-- [ ] Teste unitário do guard em `src/auth/jwt-auth.guard.spec.ts`: rota com `@Public()` passa sem token.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar e marcar com `@Public()` as rotas de `auth`, o `/health` e os controllers de teste da fase 1.
-- [ ] Swagger: `addBearerAuth()`, exigência de token por padrão e rotas públicas sem cadeado.
-- [ ] Commit: `feat: autenticação e perfil`.
+- [x] Teste unitário do guard em `src/auth/jwt-auth.guard.spec.ts`: rota com `@Public()` passa sem token.
+- [x] Rodar e ver falhar.
+- [x] Implementar e marcar com `@Public()` as rotas de `auth`, o `/health` e os controllers de teste da fase 1.
+- [x] Swagger: `addBearerAuth()`, exigência de token por padrão e rotas públicas sem cadeado.
+- [x] Commit: `feat: autenticação e perfil`.
 
 ## Tarefa 4: `PATCH /users/me`
 

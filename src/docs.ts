@@ -7,6 +7,8 @@ export function setupDocs(app: INestApplication): void {
     .setTitle('Health Diary API')
     .setDescription('Diário de saúde compartilhado entre pacientes e cuidadores.')
     .setVersion('1.0')
+    .addBearerAuth()
+    .addSecurityRequirements('bearer')
     .build();
 
   SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, config));
