@@ -1,6 +1,12 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { HasMaxDecimalPlaces, IsLessThan, IsPastDateTime } from './validators.js';
+import {
+  HasMaxDecimalPlaces,
+  IsDay,
+  IsLessThan,
+  IsPastDateTime,
+  IsSameDayOrAfter,
+} from './validators.js';
 
 class Example {
   @IsPastDateTime()
@@ -98,5 +104,50 @@ describe('HasMaxDecimalPlaces', () => {
     for (const value of weights) {
       expect(validateSync(plainToInstance(Example, { value }))).toEqual([]);
     }
+  });
+});
+
+describe('IsDay', () => {
+  class Example {
+    @IsDay()
+    day: unknown;
+  }
+
+  it.each([
+    ['2026-01-10', true],
+    ['2024-02-29', true],
+    ['1900-01-01', true],
+    ['2099-12-31', true],
+    ['2026-02-30', false],
+    ['2026-02-29', false],
+    ['2026-1-1', false],
+    ['20260110', false],
+    ['2026-W10-1', false],
+    ['1899-12-31', false],
+    ['2100-01-01', false],
+    ['2026-01-10T00:00:00Z', false],
+    ['', false],
+    [['2026-01-10'], false],
+    [undefined, false],
+  ])('%j: %j', (day, expected) => {
+    expect(validateSync(plainToInstance(Example, { day })).length === 0).toBe(expected);
+  });
+});
+
+describe('IsSameDayOrAfter', () => {
+  class Period {
+    from?: unknown;
+
+    @IsSameDayOrAfter('from')
+    to: unknown;
+  }
+
+  it.each([
+    ['2026-01-10', '2026-01-10', true],
+    ['2026-01-10', '2026-02-01', true],
+    ['2026-01-10', '2026-01-09', false],
+    [undefined, '2026-01-10', true],
+  ])('de %j até %j: %j', (from, to, expected) => {
+    expect(validateSync(plainToInstance(Period, { from, to })).length === 0).toBe(expected);
   });
 });

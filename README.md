@@ -70,6 +70,7 @@ As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <
 | GET    | `/users/me` 🔒                           | Perfil de quem está logado                                                              |
 | PATCH  | `/users/me` 🔒                           | Edita nome, fuso e metas; muda só o que for enviado                                     |
 | POST   | `/patients/:patientId/records/<type>` 🔒 | Cria um registro; `<type>` é `blood-pressure`, `glucose`, `weight`, `symptom` ou `dose` |
+| GET    | `/patients/:patientId/records` 🔒        | Linha do tempo, do mais recente ao mais antigo                                          |
 | GET    | `/patients/:patientId/records/:id` 🔒    | Mostra um registro                                                                      |
 | DELETE | `/patients/:patientId/records/:id` 🔒    | Apaga um registro                                                                       |
 | GET    | `/health`                                | Saúde da API                                                                            |
@@ -77,6 +78,14 @@ As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <
 | GET    | `/docs-json`                             | Documento OpenAPI                                                                       |
 
 Só o próprio paciente acessa os seus registros; para qualquer outra conta, a resposta é 404. `occurredAt` exige o fuso, como em `2026-01-10T08:00:00-03:00`, e é devolvido em UTC.
+
+A linha do tempo responde `{ records, page, limit, total }` e aceita, todos opcionais:
+
+| Parâmetro       | O que faz                                                               |
+| --------------- | ----------------------------------------------------------------------- |
+| `type`          | Só um tipo de registro                                                  |
+| `from`, `to`    | Período em dias (`AAAA-MM-DD`), inclusos, no fuso do perfil do paciente |
+| `page`, `limit` | Página (padrão 1) e registros por página (padrão 20, máximo 100)        |
 
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 

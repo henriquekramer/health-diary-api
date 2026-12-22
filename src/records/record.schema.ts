@@ -31,7 +31,8 @@ export class HealthRecord {
 }
 
 export const HealthRecordSchema = SchemaFactory.createForClass(HealthRecord);
-HealthRecordSchema.index({ patientId: 1, occurredAt: -1 });
+// Na ordem da linha do tempo: o banco lê só os registros da página, sem ordenar todos.
+HealthRecordSchema.index({ patientId: 1, occurredAt: -1, _id: -1 });
 
 @Schema()
 export class BloodPressure {

@@ -63,7 +63,7 @@ src/reports      relatórios por agregação
 | `symptom` | `description`, `intensity` (1 a 10) |
 | `dose` | `medicationName`, `status` (`taken` ou `skipped`) |
 
-Índice em `(patientId, occurredAt)`.
+Índice em `(patientId, occurredAt, _id)`, na ordem da linha do tempo.
 
 **Embutir ou referenciar:** `targets` fica dentro do usuário porque é pequeno e sempre lido com ele. Registros ficam em coleção própria porque crescem sem limite.
 
