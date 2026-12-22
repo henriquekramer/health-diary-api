@@ -104,8 +104,8 @@ it('não vaza a mensagem de um erro inesperado', () => {
 **Consome:** `ErrorDetail` e o formato da tarefa 2.
 **Produz:** `createValidationPipe(): ValidationPipe`; `toDetails(errors: ValidationError[]): ErrorDetail[]`.
 
-- [ ] Instalar `class-validator` e `class-transformer`.
-- [ ] Testes em `test/validation.e2e-spec.ts`, com um controller que só existe no teste e um DTO com `email` (`@IsEmail`) e `kid` (objeto aninhado com `n`, `@IsInt`):
+- [x] Instalar `class-validator` e `class-transformer`.
+- [x] Testes em `test/validation.e2e-spec.ts`, com um controller que só existe no teste e um DTO com `email` (`@IsEmail`) e `kid` (objeto aninhado com `n`, `@IsInt`):
 
 ```ts
 it('responde 400 com o caminho de cada campo inválido', async () => {
@@ -123,10 +123,10 @@ it('descarta campos que o DTO não declara', async () => {
 });
 ```
 
-- [ ] Um terceiro teste: `POST` sem corpo responde 400 com `VALIDATION_ERROR`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `whitelist: true` e `transform: true`, registrado com `APP_PIPE`. `toDetails` percorre os filhos e junta o caminho com ponto; um campo com várias regras quebradas gera um item por regra.
-- [ ] Commit: `feat: validação global`.
+- [x] Um terceiro teste: `POST` sem corpo responde 400 com `VALIDATION_ERROR`.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `whitelist: true` e `transform: true`, registrado com `APP_PIPE`. `toDetails` percorre os filhos e junta o caminho com ponto; um campo com várias regras quebradas gera um item por regra.
+- [x] Commit: `feat: validação global`.
 
 ## Tarefa 4: Swagger
 

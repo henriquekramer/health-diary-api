@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { envSchema, type Env } from './env.js';
 import { ErrorFilter } from './errors/error.filter.js';
+import { createValidationPipe } from './errors/validation.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
@@ -21,6 +22,9 @@ import { HealthModule } from './health/health.module.js';
     }),
     HealthModule,
   ],
-  providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ErrorFilter },
+    { provide: APP_PIPE, useFactory: createValidationPipe },
+  ],
 })
 export class AppModule {}
