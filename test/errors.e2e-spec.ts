@@ -1,6 +1,6 @@
 import { Controller, Get, type INestApplication } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
-import type { Connection } from 'mongoose';
+import { type Connection, Types } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { createTestApp } from './create-test-app.js';
@@ -16,9 +16,9 @@ class ProbeController {
 
   @Get('duplicate')
   async duplicate() {
-    const collection = this.connection.collection('probe');
-    await collection.createIndex({ key: 1 }, { unique: true });
-    await collection.insertMany([{ key: 1 }, { key: 1 }]);
+    // Todo `_id` é único, então repetir o mesmo valor já provoca o erro.
+    const _id = new Types.ObjectId();
+    await this.connection.collection('probe').insertMany([{ _id }, { _id }]);
   }
 }
 
