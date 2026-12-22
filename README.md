@@ -15,7 +15,7 @@ Pré-requisitos: Node 24 e Docker.
 ```sh
 nvm use                       # Node 24 (.nvmrc)
 npm install
-cp .env.example .env
+cp .env.example .env          # preencha a JWT_SECRET
 docker compose up -d --wait   # MongoDB em localhost:27017
 npm run start:dev             # http://localhost:3000/docs
 ```
@@ -24,11 +24,12 @@ npm run start:dev             # http://localhost:3000/docs
 
 Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
-| Variável    | Obrigatória | Padrão        | Descrição                                                    |
-| ----------- | ----------- | ------------- | ------------------------------------------------------------ |
-| `MONGO_URL` | sim         | —             | Connection string do MongoDB, terminando com o nome do banco |
-| `NODE_ENV`  | não         | `development` | `development`, `test` ou `production`                        |
-| `PORT`      | não         | `3000`        | Porta HTTP                                                   |
+| Variável     | Obrigatória | Padrão        | Descrição                                                                                   |
+| ------------ | ----------- | ------------- | ------------------------------------------------------------------------------------------- |
+| `MONGO_URL`  | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                |
+| `JWT_SECRET` | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32` |
+| `NODE_ENV`   | não         | `development` | `development`, `test` ou `production`                                                       |
+| `PORT`       | não         | `3000`        | Porta HTTP                                                                                  |
 
 ### Scripts
 

@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { getModelToken } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import type { Model } from 'mongoose';
@@ -110,6 +111,50 @@ describe('Contas (e2e)', () => {
       ['fuso nulo', { timezone: null }],
     ])('recusa %s', async (_caso, change) => {
       const res = await register({ ...ana, ...change }).expect(400);
+
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('POST /auth/login', () => {
+    beforeEach(() => register(ana).expect(201));
+
+    function login(body: object) {
+      return request(app.getHttpServer()).post('/auth/login').send(body);
+    }
+
+    it('devolve o usuário e um token válido por 1 dia', async () => {
+      const res = await login({ email: ana.email, password: ana.password }).expect(200);
+
+      expect(res.body.user).toMatchObject({ email: ana.email, role: 'patient' });
+      expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|\$2b\$/);
+
+      const payload = app.get(JwtService).verify(res.body.token);
+      expect(payload).toMatchObject({ sub: res.body.user.id, role: 'patient' });
+      expect(payload.exp - payload.iat).toBe(24 * 60 * 60);
+    });
+
+    it('aceita o e-mail com maiúsculas e espaços', () =>
+      login({ email: ' ANA@Example.com ', password: ana.password }).expect(200));
+
+    it('responde igual para senha errada e e-mail inexistente', async () => {
+      const wrongPassword = await login({ email: ana.email, password: 'senha-errada' }).expect(401);
+      const unknownEmail = await login({ email: 'x@example.com', password: ana.password }).expect(
+        401,
+      );
+
+      expect(wrongPassword.body).toEqual({
+        error: { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' },
+      });
+      expect(unknownEmail.body).toEqual(wrongPassword.body);
+    });
+
+    it.each([
+      ['sem senha', { email: ana.email }],
+      ['com objeto no lugar do e-mail', { email: { $gt: '' }, password: ana.password }],
+      ['com objeto no lugar da senha', { email: ana.email, password: { $ne: '' } }],
+    ])('recusa login %s', async (_caso, body) => {
+      const res = await login(body).expect(400);
 
       expect(res.body.error.code).toBe('VALIDATION_ERROR');
     });

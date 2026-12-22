@@ -15,4 +15,9 @@ export class UsersService {
 
     return this.userModel.create({ ...data, targets });
   }
+
+  /** Única consulta que traz o hash da senha. */
+  findByEmailWithPassword(email: string): Promise<UserDocument | null> {
+    return this.userModel.findOne({ email }).select('+passwordHash').exec();
+  }
 }

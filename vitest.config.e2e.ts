@@ -11,6 +11,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       MONGO_URL: 'mongodb://localhost:27017/health-diary-test',
+      JWT_SECRET: 'segredo-usado-somente-nos-testes-e2e',
     },
   },
 });

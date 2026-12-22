@@ -13,6 +13,8 @@ export const envSchema = z.object({
   MONGO_URL: z
     .url({ protocol: /^mongodb(\+srv)?$/ })
     .refine(hasDatabaseName, 'Informe o nome do banco no fim da URL.'),
+  // Assina os tokens: quem a conhece consegue se passar por qualquer usuário.
+  JWT_SECRET: z.string().min(32),
 });
 
 export type Env = z.infer<typeof envSchema>;

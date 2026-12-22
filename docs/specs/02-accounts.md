@@ -100,12 +100,12 @@ test/create-user.ts                 cadastra e devolve { token, user }
 **Consome:** `UsersService`, `toUserDto`.
 **Produz:** `UsersService.findByEmailWithPassword(email: string): Promise<UserDocument | null>`; `AuthService.login(dto: LoginDto): Promise<LoginResponseDto>`; `JWT_SECRET` em `Env`.
 
-- [ ] Instalar `@nestjs/jwt`.
-- [ ] Testes: `JWT_SECRET` ausente ou com 31 caracteres é recusada em `src/env.spec.ts`. Em `test/auth.e2e-spec.ts`, login correto responde 200 com `user` e um token cujo conteúdo tem `sub`, `role` e validade de 1 dia; e-mail em maiúsculas também entra; senha errada e e-mail inexistente respondem 401 com corpos idênticos.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `JwtModule.registerAsync`, aceitando só HS256 na verificação.
-- [ ] `JWT_SECRET` em `.env.example`, com o comando `openssl rand -hex 32`, e em `vitest.config.e2e.ts`, com um valor só de teste.
-- [ ] Commit: `feat: login com JWT`.
+- [x] Instalar `@nestjs/jwt`.
+- [x] Testes: `JWT_SECRET` ausente ou com 31 caracteres é recusada em `src/env.spec.ts`. Em `test/auth.e2e-spec.ts`, login correto responde 200 com `user` e um token cujo conteúdo tem `sub`, `role` e validade de 1 dia; e-mail em maiúsculas também entra; senha errada e e-mail inexistente respondem 401 com corpos idênticos.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `JwtModule.registerAsync`, aceitando só HS256 na verificação.
+- [x] `JWT_SECRET` em `.env.example`, com o comando `openssl rand -hex 32`, e em `vitest.config.e2e.ts`, com um valor só de teste.
+- [x] Commit: `feat: login com JWT`.
 
 ## Tarefa 3: guard global e `GET /users/me`
 
