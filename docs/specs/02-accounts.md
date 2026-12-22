@@ -68,6 +68,7 @@ src/auth/jwt-auth.guard.ts
 src/auth/public.decorator.ts        @Public()
 src/auth/current-user.decorator.ts  @CurrentUser() e AuthUser
 src/auth/auth.module.ts
+src/lib/transforms.ts               limpeza de texto usada nos DTOs
 test/reset-database.ts              espera os índices e esvazia as coleções
 test/create-user.ts                 cadastra e devolve { token, user }
 ```
@@ -82,17 +83,17 @@ test/create-user.ts                 cadastra e devolve { token, user }
 - `AuthService.register(dto: RegisterDto): Promise<UserDto>`
 - `resetDatabase(app: INestApplication): Promise<void>`
 
-- [ ] Instalar `bcrypt` e `@types/bcrypt`.
-- [ ] Testes em `test/auth.e2e-spec.ts`:
+- [x] Instalar `bcrypt` e `@types/bcrypt`.
+- [x] Testes em `test/auth.e2e-spec.ts`:
   1. cadastro de paciente responde 201 com as cinco metas padrão, fuso padrão e sem `password` nem `passwordHash` no corpo;
   2. no banco, `passwordHash` confere com a senha pelo bcrypt e é diferente dela;
   3. cadastro de cuidador responde sem `targets`;
   4. `" ANA@Example.com "` é guardado como `ana@example.com`, e um segundo cadastro com `ana@example.com` responde 409 com a mensagem definida;
   5. dois cadastros simultâneos com o mesmo e-mail: um 201 e um 409;
   6. corpo inválido responde 400, com `details` para `name`, `email`, `password`, `role` e `timezone`; senha de 40 letras `é` (80 bytes) é recusada; `email` como objeto (`{ "$gt": "" }`) é recusado.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar o schema, os dois módulos e a rota. O service captura a chave duplicada com `isDuplicateKey`, que passa a ser exportada de `src/errors/error-response.ts`.
-- [ ] Commit: `feat: cadastro`.
+- [x] Rodar e ver falhar.
+- [x] Implementar o schema, os dois módulos e a rota. O service captura a chave duplicada com `isDuplicateKey`, que passa a ser exportada de `src/errors/error-response.ts`.
+- [x] Commit: `feat: cadastro`.
 
 ## Tarefa 2: login
 

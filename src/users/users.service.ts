@@ -1,0 +1,18 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import { User, type UserDocument } from './user.schema.js';
+
+export type NewUser = Pick<User, 'name' | 'email' | 'passwordHash' | 'role' | 'timezone'>;
+
+@Injectable()
+export class UsersService {
+  constructor(@InjectModel(User.name) private readonly userModel: Model<User>) {}
+
+  create(data: NewUser): Promise<UserDocument> {
+    // O objeto vazio faz o Mongoose preencher cada meta com o valor padrão.
+    const targets = data.role === 'patient' ? {} : undefined;
+
+    return this.userModel.create({ ...data, targets });
+  }
+}
