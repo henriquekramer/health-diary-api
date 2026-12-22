@@ -84,7 +84,7 @@ it.each(['mongodb://localhost:27017/app', 'mongodb+srv://u:p@cluster.example.net
 
 Uma exceção criada com `{ code, message, details }` mantém os três campos. Sem mensagem própria, o corpo da exceção do Nest não traz o campo `error`; é assim que se sabe quando usar o texto padrão.
 
-- [ ] Testes unitários em `src/errors/error-response.spec.ts`, um caso por linha da tabela, mais:
+- [x] Testes unitários em `src/errors/error-response.spec.ts`, um caso por linha da tabela, mais:
 
 ```ts
 it('não vaza a mensagem de um erro inesperado', () => {
@@ -94,10 +94,10 @@ it('não vaza a mensagem de um erro inesperado', () => {
 });
 ```
 
-- [ ] Testes e2e: `GET /nao-existe` e um `POST` com o corpo `{"a":` respondem no formato novo.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar `toErrorResponse` e o `ErrorFilter`, registrado com `APP_FILTER`. O filter grava no log só os erros 500, com a causa completa.
-- [ ] Commit: `feat: formato único de erro`.
+- [x] Testes e2e: `GET /nao-existe` e um `POST` com o corpo `{"a":` respondem no formato novo.
+- [x] Rodar e ver falhar.
+- [x] Implementar `toErrorResponse` e o `ErrorFilter`, registrado com `APP_FILTER`. O filter grava no log só os erros 500, com a causa completa.
+- [x] Commit: `feat: formato único de erro`.
 
 ## Tarefa 3: validação global
 
