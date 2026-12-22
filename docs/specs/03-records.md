@@ -79,11 +79,11 @@ O caminho completo com um tipo só. Os outros quatro repetem o molde.
 - `RecordsService.create(patientId: string, record: NewRecord): Promise<RecordDocument>`, com `NewRecord` = `{ type }` mais o DTO daquele tipo
 - `toRecordDto(record: RecordDocument): RecordDto`
 
-- [ ] Testes de `@IsPastDateTime()` em `src/lib/validators.spec.ts`:
+- [x] Testes de `@IsPastDateTime()` em `src/lib/validators.spec.ts`:
   1. aceita `2026-01-10T08:00:00-03:00`, `2026-01-10T08:00Z` e `2024-02-29T10:00:00.123Z`;
   2. recusa sem fuso, só a data, `2026-02-30T10:00:00Z`, `2026-W10-1T10:00:00Z`, `2026-01-10T08Z`, número e `null`;
   3. com o relógio fixado, aceita o instante atual e recusa um segundo depois; `09:00-03:00` é futuro quando são 11:00 UTC.
-- [ ] Testes em `test/records.e2e-spec.ts`:
+- [x] Testes em `test/records.e2e-spec.ts`:
   1. criar glicemia responde 201 com `type: "glucose"`, `occurredAt` em UTC e sem `notes` quando ele não foi enviado;
   2. no banco, o documento está em `records`, com `patientId` como `ObjectId` e `occurredAt` como data;
   3. corpo vazio responde 400, com `details` para `occurredAt`, `value` e `fasting`; `occurredAt` de amanhã, `fasting: "false"`, `notes: null` e `notes: "  "` também são recusados;
@@ -91,9 +91,9 @@ O caminho completo com um tipo só. Os outros quatro repetem o molde.
   5. respondem o mesmo 404, com o corpo da requisição vazio: id de outro paciente, id inexistente, `abc` e cuidador com o próprio id;
   6. sem token responde 401;
   7. o índice `(patientId, occurredAt)` existe na coleção.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. O discriminator entra em `MongooseModule.forFeature` com `value: 'glucose'`; sem o `value`, o Mongoose gravaria o nome da classe em `type`.
-- [ ] Commit: `feat: registro de glicemia`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. O discriminator entra em `MongooseModule.forFeature` com `value: 'glucose'`; sem o `value`, o Mongoose gravaria o nome da classe em `type`. O `patientId` usa `SchemaTypes.ObjectId`; com `Types.ObjectId`, o id é gravado como texto, sem erro.
+- [x] Commit: `feat: registro de glicemia`.
 
 ## Tarefa 2: pressão, peso, sintoma e dose
 
