@@ -1,10 +1,12 @@
 # Health Diary API
 
+[![CI](https://github.com/henriquekramer/health-diary-api/actions/workflows/ci.yml/badge.svg)](https://github.com/henriquekramer/health-diary-api/actions/workflows/ci.yml)
+
 API REST em que pacientes com condições crônicas registram a própria saúde no dia a dia (pressão, glicemia, peso, sintomas e doses de remédio) e compartilham os registros com quem cuida deles.
 
 Em construção, por fases. O domínio, as regras e as fases estão em [docs/DESIGN.md](docs/DESIGN.md). Use somente dados fictícios.
 
-**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Zod (variáveis de ambiente) · Vitest + Supertest.
+**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Mongoose · class-validator · Swagger · Zod (variáveis de ambiente) · Vitest + Supertest · GitHub Actions.
 
 ## Rodando localmente
 
@@ -15,19 +17,18 @@ nvm use                       # Node 24 (.nvmrc)
 npm install
 cp .env.example .env
 docker compose up -d --wait   # MongoDB em localhost:27017
-npm run start:dev             # http://localhost:3000/health
+npm run start:dev             # http://localhost:3000/docs
 ```
-
-A API ainda não se conecta ao banco; isso entra na fase 1.
 
 ### Variáveis de ambiente
 
 Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
-| Variável   | Padrão        | Descrição                             |
-| ---------- | ------------- | ------------------------------------- |
-| `NODE_ENV` | `development` | `development`, `test` ou `production` |
-| `PORT`     | `3000`        | Porta HTTP                            |
+| Variável    | Obrigatória | Padrão        | Descrição                                                    |
+| ----------- | ----------- | ------------- | ------------------------------------------------------------ |
+| `MONGO_URL` | sim         | —             | Connection string do MongoDB, terminando com o nome do banco |
+| `NODE_ENV`  | não         | `development` | `development`, `test` ou `production`                        |
+| `PORT`      | não         | `3000`        | Porta HTTP                                                   |
 
 ### Scripts
 
@@ -50,8 +51,42 @@ docker compose down                 # para o banco e mantém os dados
 docker compose down -v              # para o banco e APAGA os dados
 ```
 
+## Testes
+
+- `npm test`: testes unitários, sem banco.
+- `npm run test:e2e`: sobem a aplicação inteira e usam o MongoDB local, no banco `health-diary-test`. Eles se recusam a rodar em um banco sem `test` no nome.
+
+O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
+
 ## Endpoints
 
-| Método | Rota      | O que faz    |
-| ------ | --------- | ------------ |
-| GET    | `/health` | Saúde da API |
+| Método | Rota         | O que faz                         |
+| ------ | ------------ | --------------------------------- |
+| GET    | `/health`    | Saúde da API                      |
+| GET    | `/docs`      | Documentação interativa (Swagger) |
+| GET    | `/docs-json` | Documento OpenAPI                 |
+
+Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Dados inválidos.",
+    "details": [{ "path": "email", "message": "email must be an email" }]
+  }
+}
+```
+
+## Estrutura
+
+```
+src/
+├── main.ts          # sobe o servidor
+├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
+├── env.ts           # variáveis de ambiente
+├── docs.ts          # Swagger
+├── errors/          # formato de erro e validação
+└── health/          # health check
+test/                # testes e2e
+```

@@ -1,9 +1,30 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { envSchema } from './env.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { MongooseModule } from '@nestjs/mongoose';
+import { envSchema, type Env } from './env.js';
+import { ErrorFilter } from './errors/error.filter.js';
+import { createValidationPipe } from './errors/validation.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }), HealthModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
+    MongooseModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        uri: config.get('MONGO_URL', { infer: true }),
+        // Com o banco fora do ar, mostra o erro em segundos em vez de esperar em silêncio.
+        serverSelectionTimeoutMS: 5000,
+        retryAttempts: 3,
+        retryDelay: 1000,
+      }),
+    }),
+    HealthModule,
+  ],
+  providers: [
+    { provide: APP_FILTER, useClass: ErrorFilter },
+    { provide: APP_PIPE, useFactory: createValidationPipe },
+  ],
 })
 export class AppModule {}
