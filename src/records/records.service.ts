@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import { nextDay, startOfDay } from '../lib/days.js';
+import { UsersService } from '../users/users.service.js';
 import type {
   CreateBloodPressureDto,
   CreateDoseDto,
@@ -20,7 +22,10 @@ export type NewRecord =
 
 @Injectable()
 export class RecordsService {
-  constructor(@InjectModel(HealthRecord.name) private readonly recordModel: Model<AnyRecord>) {}
+  constructor(
+    @InjectModel(HealthRecord.name) private readonly recordModel: Model<AnyRecord>,
+    private readonly users: UsersService,
+  ) {}
 
   /** O Mongoose escolhe o schema pelo `type` e converte o id e a data para os tipos do banco. */
   create(patientId: string, record: NewRecord): Promise<RecordDocument> {
@@ -30,9 +35,13 @@ export class RecordsService {
   /** Uma página da linha do tempo e quantos registros existem ao todo com os mesmos filtros. */
   async list(
     patientId: string,
-    { type, page, limit }: ListRecordsQueryDto,
+    { type, from, to, page, limit }: ListRecordsQueryDto,
   ): Promise<{ records: RecordDocument[]; total: number }> {
-    const filter = { patientId, ...(type && { type }) };
+    const filter = {
+      patientId,
+      ...(type && { type }),
+      ...((from || to) && { $expr: await this.withinDays(patientId, from, to) }),
+    };
 
     const [records, total] = await Promise.all([
       this.recordModel
@@ -56,5 +65,17 @@ export class RecordsService {
   async remove(patientId: string, id: string): Promise<void> {
     const { deletedCount } = await this.recordModel.deleteOne({ _id: id, patientId });
     if (deletedCount === 0) throw new NotFoundException('Registro não encontrado.');
+  }
+
+  /** Condição do período. O fim é o começo do dia seguinte, excluído, para pegar o último dia todo. */
+  private async withinDays(patientId: string, from?: string, to?: string) {
+    const { timezone } = await this.users.getById(patientId);
+
+    return {
+      $and: [
+        ...(from ? [{ $gte: ['$occurredAt', startOfDay(from, timezone)] }] : []),
+        ...(to ? [{ $lt: ['$occurredAt', startOfDay(nextDay(to), timezone)] }] : []),
+      ],
+    };
   }
 }

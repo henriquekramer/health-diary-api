@@ -14,11 +14,13 @@ import {
   Weight,
   WeightSchema,
 } from './record.schema.js';
+import { UsersModule } from '../users/users.module.js';
 import { RecordsController } from './records.controller.js';
 import { RecordsService } from './records.service.js';
 
 @Module({
   imports: [
+    UsersModule,
     MongooseModule.forFeature([
       {
         name: HealthRecord.name,

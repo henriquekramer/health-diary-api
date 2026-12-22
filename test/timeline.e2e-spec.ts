@@ -153,6 +153,94 @@ describe('Linha do tempo (e2e)', () => {
     expect(new Set(paths)).toEqual(new Set([path]));
   });
 
+  describe('período', () => {
+    // As bordas dos dias 10 e 11 em São Paulo, que fica 3 horas atrás de UTC.
+    const edges = [
+      '2026-01-10T02:59:59.000Z',
+      '2026-01-10T03:00:00.000Z',
+      '2026-01-11T02:59:59.000Z',
+      '2026-01-11T03:00:00.000Z',
+    ];
+
+    async function createAll(dates: string[], owner = ana) {
+      for (const date of dates) await createWeight(date, owner);
+    }
+
+    /** As datas listadas, da mais antiga à mais recente. */
+    async function listDates(query: string, owner = ana): Promise<string[]> {
+      const res = await list(query, { patientId: owner.user.id, token: owner.token }).expect(200);
+      expect(res.body.total).toBe(res.body.records.length);
+      return res.body.records.map((record: RecordDto) => record.occurredAt).toReversed();
+    }
+
+    it('traz o dia inteiro no fuso do paciente', async () => {
+      await createAll(edges);
+
+      expect(await listDates('?from=2026-01-10&to=2026-01-10')).toEqual(edges.slice(1, 3));
+    });
+
+    it('segue o fuso do perfil, inclusive depois de uma mudança', async () => {
+      const kenji = await createUser(app, { timezone: 'Asia/Tokyo' });
+      await createAll(edges, kenji);
+      const query = '?from=2026-01-10&to=2026-01-10';
+
+      // Em Tóquio, o dia 10 vai das 15h UTC do dia 9 às 15h UTC do dia 10.
+      expect(await listDates(query, kenji)).toEqual(edges.slice(0, 2));
+
+      await request(app.getHttpServer())
+        .patch('/users/me')
+        .set('Authorization', `Bearer ${kenji.token}`)
+        .send({ timezone: 'America/Sao_Paulo' })
+        .expect(200);
+      expect(await listDates(query, kenji)).toEqual(edges.slice(1, 3));
+    });
+
+    it('aceita só o começo ou só o fim', async () => {
+      await createAll(edges);
+
+      expect(await listDates('?from=2026-01-10')).toEqual(edges.slice(1));
+      expect(await listDates('?to=2026-01-10')).toEqual(edges.slice(0, 3));
+      expect(await listDates('?from=2098-01-01')).toEqual([]);
+    });
+
+    it('acerta o dia em que a meia-noite não existiu', async () => {
+      // Em 04/11/2018, o relógio em São Paulo pulou de 23:59 para 01:00.
+      const dates = ['2018-11-04T02:30:00.000Z', '2018-11-04T03:00:00.000Z'];
+      await createAll(dates);
+
+      expect(await listDates('?from=2018-11-03&to=2018-11-03')).toEqual(dates.slice(0, 1));
+      expect(await listDates('?from=2018-11-04&to=2018-11-04')).toEqual(dates.slice(1));
+    });
+
+    it('combina com tipo e página', async () => {
+      await createAll(edges);
+      const body = { occurredAt: '2026-01-10T12:00:00Z', value: 95, fasting: true };
+      const glucose = await create('glucose', body);
+      const day = 'from=2026-01-10&to=2026-01-10';
+
+      await list(`?${day}&type=glucose`)
+        .expect(200)
+        .expect({ records: [glucose], page: 1, limit: 20, total: 1 });
+
+      const res = await list(`?${day}&limit=1&page=2`).expect(200);
+      expect(res.body).toEqual({ records: [glucose], page: 2, limit: 1, total: 3 });
+    });
+
+    it.each([
+      ['to', '?from=2026-01-10&to=2026-01-09'],
+      ['from', '?from=2026-02-30'],
+      ['from', '?from='],
+      ['from', '?from=2026-01-10&from=2026-01-11'],
+      ['from', '?from=2026-01-10T00:00:00Z'],
+      ['to', '?to=2100-01-01'],
+    ])('recusa %s em %s', async (path, query) => {
+      const res = await list(query).expect(400);
+
+      const paths = res.body.error.details.map((detail: { path: string }) => detail.path);
+      expect(new Set(paths)).toEqual(new Set([path]));
+    });
+  });
+
   it('só o próprio paciente lista', async () => {
     const bruno = await createUser(app);
     const carla = await createUser(app, { role: 'caregiver' });

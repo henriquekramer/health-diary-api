@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsDay, IsSameDayOrAfter } from '../../lib/validators.js';
 import { RECORD_TYPES, type RecordType } from '../record.schema.js';
 import { ANY_RECORD_SCHEMA, type RecordDto } from './record.dto.js';
 
@@ -9,6 +10,21 @@ export class ListRecordsQueryDto {
   @IsOptional()
   @IsIn(RECORD_TYPES)
   type?: RecordType;
+
+  // Sem `example`: o Swagger preencheria o campo com ele, e a lista já abriria filtrada.
+  @ApiProperty({
+    format: 'date',
+    description: 'Primeiro dia, no fuso do paciente. Ex.: 2026-01-01',
+  })
+  @IsOptional()
+  @IsDay()
+  from?: string;
+
+  @ApiProperty({ format: 'date', description: 'Último dia, incluso. Ex.: 2026-01-31' })
+  @IsOptional()
+  @IsDay()
+  @IsSameDayOrAfter('from')
+  to?: string;
 
   // A query string é sempre texto; o `Type` converte antes da validação.
   @ApiProperty({ required: false })

@@ -75,18 +75,18 @@ src/records/record.schema.ts         índice novo
 - `IsDay(): PropertyDecorator`; `IsSameDayOrAfter(property: string): PropertyDecorator`
 - `from?` e `to?` em `ListRecordsQueryDto`
 
-- [ ] Testes unitários: `nextDay` vira mês, ano e 29 de fevereiro. `@IsDay()` aceita `2026-01-10` e `2024-02-29`, e recusa `2026-02-30`, `2026-1-1`, `20260110`, `2026-W10-1`, `1899-12-31`, `2100-01-01`, data com hora e vazio.
-- [ ] Testes em `test/timeline.e2e-spec.ts`:
+- [x] Testes unitários: `nextDay` vira mês, ano e 29 de fevereiro. `@IsDay()` aceita `2026-01-10` e `2024-02-29`, e recusa `2026-02-30`, `2026-1-1`, `20260110`, `2026-W10-1`, `1899-12-31`, `2100-01-01`, data com hora e vazio.
+- [x] Testes em `test/timeline.e2e-spec.ts`:
   1. paciente em São Paulo com registros em `02:59:59Z` e `03:00:00Z` do dia 10 e do dia 11: `from` e `to` no dia 10 trazem só o segundo e o terceiro;
   2. os mesmos instantes, com o paciente em `Asia/Tokyo`, dão outro resultado; mudar o fuso no perfil muda a resposta;
   3. só `from` e só `to` funcionam sozinhos;
   4. em São Paulo, um registro em `2018-11-04T02:30:00Z` pertence ao dia 3, porque a meia-noite do dia 4 não existiu;
   5. período combinado com `type` e com `page`, com o `total` certo;
   6. `to` antes de `from` responde 400 no campo `to`; `from=2026-02-30`, `from=` e `from` repetido respondem 400.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. O fuso só é consultado quando há `from` ou `to`.
-- [ ] README: a rota e os parâmetros. Rodar as seis verificações.
-- [ ] Commit: `feat: filtro por período`. Push, PR e CI verde.
+- [x] Rodar e ver falhar.
+- [x] Implementar. O fuso só é consultado quando há `from` ou `to`.
+- [x] README: a rota e os parâmetros. Rodar as seis verificações.
+- [x] Commit: `feat: filtro por período`. Push, PR e CI verde.
 
 ---
 

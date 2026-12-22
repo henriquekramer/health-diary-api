@@ -3,6 +3,8 @@ import { isISO8601, ValidateBy, type ValidationArguments } from 'class-validator
 // O isISO8601 confere o calendário, mas aceita formatos que o `Date` não entende, como `2026-W10-1`.
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
+const DAY = /^(19|20)\d{2}-\d{2}-\d{2}$/;
+
 /** Data e hora com fuso explícito, até o momento atual. */
 export function IsPastDateTime(): PropertyDecorator {
   return ValidateBy({
@@ -25,7 +27,7 @@ export function IsLessThan(property: string): PropertyDecorator {
     name: 'isLessThan',
     validator: {
       validate: (value: unknown, args?: ValidationArguments) => {
-        const other = (args?.object as Record<string, unknown> | undefined)?.[property];
+        const other = siblingValue(args, property);
         return typeof value === 'number' && typeof other === 'number' && value < other;
       },
       defaultMessage: () => `$property deve ser menor que ${property}`,
@@ -43,4 +45,36 @@ export function HasMaxDecimalPlaces(places: number): PropertyDecorator {
       defaultMessage: () => `$property deve ser um número com até ${places} casa(s) decimal(is)`,
     },
   });
+}
+
+/** Dia do calendário, como `2026-01-10`, de 1900 a 2099. */
+export function IsDay(): PropertyDecorator {
+  return ValidateBy({
+    name: 'isDay',
+    validator: {
+      validate: (value: unknown) =>
+        typeof value === 'string' && DAY.test(value) && isISO8601(value, { strict: true }),
+      defaultMessage: () => '$property deve ser um dia, como 2026-01-10',
+    },
+  });
+}
+
+/** Dia igual ou posterior ao de outro campo do mesmo DTO, se o outro foi enviado. */
+export function IsSameDayOrAfter(property: string): PropertyDecorator {
+  return ValidateBy({
+    name: 'isSameDayOrAfter',
+    validator: {
+      validate: (value: unknown, args?: ValidationArguments) => {
+        const other = siblingValue(args, property);
+        // No formato AAAA-MM-DD, a ordem do texto é a ordem do calendário.
+        return typeof value !== 'string' || typeof other !== 'string' || value >= other;
+      },
+      defaultMessage: () => `$property não pode ser antes de ${property}`,
+    },
+  });
+}
+
+/** O valor de outro campo do DTO que está sendo validado. */
+function siblingValue(args: ValidationArguments | undefined, property: string): unknown {
+  return (args?.object as Record<string, unknown> | undefined)?.[property];
 }
