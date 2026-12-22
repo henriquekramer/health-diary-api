@@ -8,3 +8,13 @@ export function trim({ value }: TransformFnParams): unknown {
 export function normalizeEmail({ value }: TransformFnParams): unknown {
   return typeof value === 'string' ? value.trim().toLowerCase() : value;
 }
+
+/** `america/bahia` vira `America/Bahia`: o Node aceita os dois, mas o MongoDB só o segundo. */
+export function normalizeTimeZone({ value }: TransformFnParams): unknown {
+  if (typeof value !== 'string') return value;
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: value }).resolvedOptions().timeZone;
+  } catch {
+    return value;
+  }
+}

@@ -27,7 +27,7 @@ Usuário = `{ id, name, email, role, timezone, targets, createdAt }`. Para cuida
 | `email` | válido; guardado sem espaços nas pontas e em minúsculas |
 | `password` | mínimo de 8 caracteres e máximo de 72 bytes, porque o bcrypt ignora o restante |
 | `role` | `patient` ou `caregiver`; não muda depois |
-| `timezone` | fuso IANA; padrão `America/Sao_Paulo` |
+| `timezone` | fuso IANA, gravado com o nome oficial, porque o MongoDB diferencia maiúsculas; padrão `America/Sao_Paulo` |
 
 **Metas** (`targets`), embutidas no usuário e criadas com os valores padrão no cadastro de paciente:
 
@@ -127,16 +127,16 @@ test/create-user.ts                 cadastra e devolve { token, user }
 **Consome:** tudo da tarefa 3.
 **Produz:** `UsersService.updateProfile(user: AuthUser, dto: UpdateUserDto): Promise<UserDocument>`.
 
-- [ ] Testes em `test/users.e2e-spec.ts`:
+- [x] Testes em `test/users.e2e-spec.ts`:
   1. mudar só `name` não altera fuso nem metas;
   2. mudar só `targets.highSystolic` mantém as outras quatro metas;
   3. respondem 400: `{}`, `{ "foo": 1 }`, `{ "targets": {} }`, `{ "targets": [] }`, `{ "name": null }`, `{ "targets": { "lowGlucose": 100 } }`;
   4. cuidador com `targets` recebe 403;
   5. `email`, `role` e `password` no corpo são ignorados quando há outro campo válido.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `PartialType(…, { skipNullProperties: false })`, porque o padrão deixaria `null` passar. Metas vão para o `$set` como `targets.<campo>`; gravar o objeto inteiro apagaria as demais.
-- [ ] README: rotas e `JWT_SECRET`. Rodar as seis verificações.
-- [ ] Commit: `feat: edição de perfil`. Push, PR e CI verde.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `PartialType(…, { skipNullProperties: false })`, porque o padrão deixaria `null` passar. Metas vão para o `$set` como `targets.<campo>`; gravar o objeto inteiro apagaria as demais.
+- [x] README: rotas e `JWT_SECRET`. Rodar as seis verificações.
+- [x] Commit: `feat: edição de perfil`. Push, PR e CI verde.
 
 ---
 

@@ -61,11 +61,17 @@ O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
 
 ## Endpoints
 
-| Método | Rota         | O que faz                         |
-| ------ | ------------ | --------------------------------- |
-| GET    | `/health`    | Saúde da API                      |
-| GET    | `/docs`      | Documentação interativa (Swagger) |
-| GET    | `/docs-json` | Documento OpenAPI                 |
+As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <token>`.
+
+| Método | Rota             | O que faz                                           |
+| ------ | ---------------- | --------------------------------------------------- |
+| POST   | `/auth/register` | Cadastra paciente ou cuidador                       |
+| POST   | `/auth/login`    | Devolve o token, válido por 1 dia                   |
+| GET    | `/users/me` 🔒   | Perfil de quem está logado                          |
+| PATCH  | `/users/me` 🔒   | Edita nome, fuso e metas; muda só o que for enviado |
+| GET    | `/health`        | Saúde da API                                        |
+| GET    | `/docs`          | Documentação interativa (Swagger)                   |
+| GET    | `/docs-json`     | Documento OpenAPI                                   |
 
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 
@@ -87,7 +93,10 @@ src/
 ├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
 ├── env.ts           # variáveis de ambiente
 ├── docs.ts          # Swagger
+├── auth/            # cadastro, login e guard que exige o token
 ├── errors/          # formato de erro e validação
-└── health/          # health check
+├── health/          # health check
+├── lib/             # funções de apoio
+└── users/           # usuários, perfil e metas
 test/                # testes e2e
 ```

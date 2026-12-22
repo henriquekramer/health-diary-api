@@ -9,7 +9,7 @@ import {
   Length,
   MinLength,
 } from 'class-validator';
-import { normalizeEmail, trim } from '../../lib/transforms.js';
+import { normalizeEmail, normalizeTimeZone, trim } from '../../lib/transforms.js';
 import { ROLES, type Role } from '../../users/user.schema.js';
 
 export class RegisterDto {
@@ -33,6 +33,7 @@ export class RegisterDto {
 
   // O plugin do Swagger marcaria como obrigatório, por não ter `?`.
   @ApiProperty({ required: false })
+  @Transform(normalizeTimeZone)
   @IsTimeZone()
   timezone: string = 'America/Sao_Paulo';
 }

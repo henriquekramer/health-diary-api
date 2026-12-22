@@ -1,6 +1,13 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import type { AuthUser } from '../auth/current-user.decorator.js';
+import type { UpdateUserDto } from './dto/update-user.dto.js';
 import { User, type UserDocument } from './user.schema.js';
 
 export type NewUser = Pick<User, 'name' | 'email' | 'passwordHash' | 'role' | 'timezone'>;
@@ -19,6 +26,28 @@ export class UsersService {
   /** O usuário do token. Se a conta não existe mais, o token não vale nada. */
   async getById(id: string): Promise<UserDocument> {
     const user = await this.userModel.findById(id);
+    if (!user) throw new UnauthorizedException();
+    return user;
+  }
+
+  /** Muda só os campos enviados, inclusive dentro das metas. */
+  async updateProfile({ id, role }: AuthUser, dto: UpdateUserDto): Promise<UserDocument> {
+    const { targets, ...fields } = dto;
+    if (targets && role !== 'patient') throw new ForbiddenException('Só pacientes têm metas.');
+
+    // `targets.lowGlucose` muda uma meta; gravar o objeto `targets` apagaria as demais.
+    const changes: Record<string, unknown> = { ...fields };
+    for (const [name, value] of Object.entries(targets ?? {})) changes[`targets.${name}`] = value;
+
+    if (Object.keys(changes).length === 0) {
+      throw new BadRequestException('Informe ao menos um campo para atualizar.');
+    }
+
+    const user = await this.userModel.findByIdAndUpdate(
+      id,
+      { $set: changes },
+      { returnDocument: 'after' },
+    );
     if (!user) throw new UnauthorizedException();
     return user;
   }

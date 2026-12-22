@@ -86,6 +86,12 @@ describe('Contas (e2e)', () => {
         .expect({ error: { code: 'CONFLICT', message: 'E-mail já cadastrado.' } });
     });
 
+    it('grava o nome oficial do fuso', async () => {
+      const res = await register({ ...ana, timezone: 'america/bahia' }).expect(201);
+
+      expect(res.body.timezone).toBe('America/Bahia');
+    });
+
     it('aceita só um de dois cadastros simultâneos com o mesmo e-mail', async () => {
       const responses = await Promise.all([register(ana), register(ana)]);
 
