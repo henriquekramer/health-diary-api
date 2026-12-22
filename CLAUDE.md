@@ -7,7 +7,7 @@ API REST de diário de saúde com NestJS e MongoDB. Leia [docs/DESIGN.md](docs/D
 - Node 24, NestJS 12, projeto ESM: imports relativos terminam em `.js` (`import { AppModule } from './app.module.js'`), mesmo com o arquivo sendo `.ts`.
 - Código e rotas em inglês; mensagens de erro e documentação em português.
 - Variáveis de ambiente só pelo `ConfigService`; nunca `process.env` direto. Nova variável: atualizar `.env.example`.
-- Testes unitários ao lado do código (`*.spec.ts`); e2e em `test/` (`*.e2e-spec.ts`).
+- Testes unitários ao lado do código (`*.spec.ts`); e2e em `test/` (`*.e2e-spec.ts`), com o Mongo local rodando (`docker compose up -d --wait`).
 - Documentação do Nest para consulta: https://docs.nestjs.com/llms.txt
 
 ## Antes de concluir uma tarefa

@@ -141,10 +141,10 @@ it('descarta campos que o DTO não declara', async () => {
 
 ## Tarefa 5: CI e README
 
-- [ ] `.github/workflows/ci.yml`, em PR e em push na `main`: Node do `.nvmrc`, `mongo:8` como serviço com healthcheck, `npm ci` e as seis verificações do `CLAUDE.md`.
-- [ ] README: `MONGO_URL`, `/docs`, formato de erro, testes e2e precisando do Mongo; sai a frase de que a API não se conecta ao banco.
-- [ ] Rodar as seis verificações localmente.
-- [ ] Commit: `chore: CI e README`. Push, PR e CI verde.
+- [x] `.github/workflows/ci.yml`, em PR e em push na `main`: Node do `.nvmrc`, `mongo:8` como serviço com healthcheck, `npm ci` e as seis verificações do `CLAUDE.md`.
+- [x] README: `MONGO_URL`, `/docs`, formato de erro, testes e2e precisando do Mongo; sai a frase de que a API não se conecta ao banco.
+- [x] Rodar as seis verificações localmente.
+- [x] Commit: `chore: CI e README`. Push, PR e CI verde.
 
 ---
 
