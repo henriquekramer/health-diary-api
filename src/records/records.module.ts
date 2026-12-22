@@ -1,6 +1,19 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Glucose, GlucoseSchema, HealthRecord, HealthRecordSchema } from './record.schema.js';
+import {
+  BloodPressure,
+  BloodPressureSchema,
+  Dose,
+  DoseSchema,
+  Glucose,
+  GlucoseSchema,
+  HealthRecord,
+  HealthRecordSchema,
+  Symptom,
+  SymptomSchema,
+  Weight,
+  WeightSchema,
+} from './record.schema.js';
 import { RecordsController } from './records.controller.js';
 import { RecordsService } from './records.service.js';
 
@@ -11,7 +24,13 @@ import { RecordsService } from './records.service.js';
         name: HealthRecord.name,
         schema: HealthRecordSchema,
         // `value` é o que fica gravado em `type`; sem ele, seria o nome da classe.
-        discriminators: [{ name: Glucose.name, schema: GlucoseSchema, value: 'glucose' }],
+        discriminators: [
+          { name: BloodPressure.name, schema: BloodPressureSchema, value: 'blood-pressure' },
+          { name: Glucose.name, schema: GlucoseSchema, value: 'glucose' },
+          { name: Weight.name, schema: WeightSchema, value: 'weight' },
+          { name: Symptom.name, schema: SymptomSchema, value: 'symptom' },
+          { name: Dose.name, schema: DoseSchema, value: 'dose' },
+        ],
       },
     ]),
   ],

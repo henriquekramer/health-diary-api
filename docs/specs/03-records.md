@@ -100,15 +100,15 @@ O caminho completo com um tipo só. Os outros quatro repetem o molde.
 **Consome:** tudo da tarefa 1.
 **Produz:** `IsLessThan(property: string): PropertyDecorator`; os quatro tipos em `NewRecord` e em `RecordDto`.
 
-- [ ] Testes em `test/records.e2e-spec.ts`:
+- [x] Testes em `test/records.e2e-spec.ts`:
   1. cada tipo responde 201 com os campos comuns e os próprios, e nada dos outros tipos;
   2. valores nos dois limites de cada faixa são aceitos, e logo fora deles respondem 400;
   3. pressão com `diastolic` igual ou maior que `systolic` responde 400 em `details`, no campo `diastolic`;
   4. peso `70.5` é aceito e `70.55`, recusado;
   5. dose com `status: "late"` e sintoma com `intensity: 5.5` são recusados.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar.
-- [ ] Commit: `feat: registros de pressão, peso, sintoma e dose`.
+- [x] Rodar e ver falhar.
+- [x] Implementar.
+- [x] Commit: `feat: registros de pressão, peso, sintoma e dose`.
 
 ## Tarefa 3: ver e apagar
 

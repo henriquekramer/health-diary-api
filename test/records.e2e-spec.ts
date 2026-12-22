@@ -11,6 +11,16 @@ import { resetDatabase } from './reset-database.js';
 const patientNotFound = { error: { code: 'NOT_FOUND', message: 'Paciente não encontrado.' } };
 const glucose = { occurredAt: '2026-01-10T08:00:00-03:00', value: 95, fasting: true };
 
+/** Um corpo válido de cada tipo, sem os campos comuns. */
+const examples = {
+  'blood-pressure': { systolic: 120, diastolic: 80 },
+  glucose: { value: 95, fasting: true },
+  weight: { value: 70.5 },
+  symptom: { description: 'Dor de cabeça', intensity: 4 },
+  dose: { medicationName: 'Losartana', status: 'taken' },
+};
+type ExampleType = keyof typeof examples;
+
 describe('Registros (e2e)', () => {
   let app: INestApplication<App>;
   let ana: LoginResponseDto;
@@ -118,13 +128,103 @@ describe('Registros (e2e)', () => {
     });
   });
 
+  describe('POST /patients/:patientId/records/<type>', () => {
+    const occurredAt = '2026-01-10T11:00:00.000Z';
+
+    it.each(Object.entries(examples))('cria %s só com os campos do tipo', async (type, fields) => {
+      const others = Object.assign({}, ...Object.values(examples));
+
+      const res = await create(type, { ...others, ...fields, occurredAt }).expect(201);
+
+      const common = { id: expect.any(String), createdAt: expect.any(String), occurredAt };
+      expect(res.body).toEqual({ ...common, type, ...fields });
+
+      const saved = await recordsCollection().findOne({ _id: new Types.ObjectId(res.body.id) });
+      expect(Object.keys(saved ?? {}).sort()).toEqual(
+        [
+          '_id',
+          '__v',
+          'patientId',
+          'type',
+          'occurredAt',
+          'createdAt',
+          ...Object.keys(fields),
+        ].sort(),
+      );
+    });
+
+    it.each<[ExampleType, object]>([
+      ['blood-pressure', { systolic: 50, diastolic: 20 }],
+      ['blood-pressure', { systolic: 300, diastolic: 200 }],
+      ['blood-pressure', { systolic: 81, diastolic: 80 }],
+      ['glucose', { value: 10 }],
+      ['glucose', { value: 1000 }],
+      ['weight', { value: 1 }],
+      ['weight', { value: 500 }],
+      ['symptom', { intensity: 1 }],
+      ['symptom', { intensity: 10 }],
+      ['dose', { status: 'skipped' }],
+    ])('aceita %s com %j', async (type, change) => {
+      await create(type, { occurredAt, ...examples[type], ...change }).expect(201);
+    });
+
+    it.each<[ExampleType, string, object]>([
+      ['blood-pressure', 'systolic', { systolic: 49, diastolic: 40 }],
+      ['blood-pressure', 'systolic', { systolic: 301 }],
+      ['blood-pressure', 'systolic', { systolic: 120.5 }],
+      ['blood-pressure', 'diastolic', { diastolic: 19 }],
+      ['blood-pressure', 'diastolic', { systolic: 250, diastolic: 201 }],
+      ['blood-pressure', 'diastolic', { systolic: 80, diastolic: 80 }],
+      ['blood-pressure', 'diastolic', { systolic: 80, diastolic: 120 }],
+      ['weight', 'value', { value: 0.9 }],
+      ['weight', 'value', { value: 500.1 }],
+      ['weight', 'value', { value: 70.55 }],
+      ['weight', 'value', { value: '70' }],
+      ['symptom', 'description', { description: '  ' }],
+      ['symptom', 'description', { description: 'a'.repeat(501) }],
+      ['symptom', 'intensity', { intensity: 0 }],
+      ['symptom', 'intensity', { intensity: 11 }],
+      ['symptom', 'intensity', { intensity: 5.5 }],
+      ['dose', 'medicationName', { medicationName: '' }],
+      ['dose', 'medicationName', { medicationName: 'a'.repeat(101) }],
+      ['dose', 'status', { status: 'late' }],
+    ])('recusa %s com %s inválido (caso %#)', async (type, path, change) => {
+      const res = await create(type, { occurredAt, ...examples[type], ...change }).expect(400);
+
+      const paths = res.body.error.details.map((detail: { path: string }) => detail.path);
+      expect(new Set(paths)).toEqual(new Set([path]));
+    });
+
+    it('tira os espaços das pontas dos textos', async () => {
+      const symptom = await create('symptom', {
+        occurredAt,
+        description: ' Tontura ',
+        intensity: 3,
+      }).expect(201);
+      const dose = await create('dose', {
+        occurredAt,
+        medicationName: ' Losartana ',
+        status: 'taken',
+      }).expect(201);
+
+      expect(symptom.body.description).toBe('Tontura');
+      expect(dose.body.medicationName).toBe('Losartana');
+    });
+
+    it('recusa um tipo que não existe', async () => {
+      await create('mood', { occurredAt }).expect(404);
+    });
+  });
+
   describe('acesso', () => {
     it('responde o mesmo 404 para paciente alheio, inexistente ou id malformado', async () => {
       const bruno = await createUser(app);
 
       for (const patientId of [bruno.user.id, new Types.ObjectId().toString(), 'abc']) {
         // Corpo vazio: o acesso é decidido antes da validação.
-        await create('glucose', {}, { patientId }).expect(404).expect(patientNotFound);
+        for (const type of Object.keys(examples)) {
+          await create(type, {}, { patientId }).expect(404).expect(patientNotFound);
+        }
       }
       expect(await recordsCollection().countDocuments()).toBe(0);
     });

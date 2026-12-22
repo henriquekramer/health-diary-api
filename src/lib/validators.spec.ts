@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { IsPastDateTime } from './validators.js';
+import { IsLessThan, IsPastDateTime } from './validators.js';
 
 class Example {
   @IsPastDateTime()
@@ -48,5 +48,25 @@ describe('IsPastDateTime', () => {
   it('leva o fuso em conta', () => {
     expect(isValid('2026-06-15T08:00:00-03:00')).toBe(true);
     expect(isValid('2026-06-15T09:00:00-03:00')).toBe(false);
+  });
+});
+
+describe('IsLessThan', () => {
+  class Range {
+    max: unknown;
+
+    @IsLessThan('max')
+    min: unknown;
+  }
+
+  it.each([
+    [1, 2, true],
+    [2, 2, false],
+    [3, 2, false],
+    ['1', 2, false],
+    [1, '2', false],
+    [1, undefined, false],
+  ])('%j e %j: %j', (min, max, expected) => {
+    expect(validateSync(plainToInstance(Range, { min, max })).length === 0).toBe(expected);
   });
 });

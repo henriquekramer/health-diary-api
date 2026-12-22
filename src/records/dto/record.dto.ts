@@ -1,11 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { RecordDocument } from '../record.schema.js';
+import { DOSE_STATUSES, type DoseStatus, type RecordDocument } from '../record.schema.js';
 
 class BaseRecordDto {
   id: string;
   occurredAt: Date;
   notes?: string;
   createdAt: Date;
+}
+
+export class BloodPressureRecordDto extends BaseRecordDto {
+  @ApiProperty({ enum: ['blood-pressure'] })
+  type: 'blood-pressure';
+
+  systolic: number;
+  diastolic: number;
 }
 
 export class GlucoseRecordDto extends BaseRecordDto {
@@ -16,14 +24,67 @@ export class GlucoseRecordDto extends BaseRecordDto {
   fasting: boolean;
 }
 
-export function toRecordDto(record: RecordDocument): GlucoseRecordDto {
-  return {
+export class WeightRecordDto extends BaseRecordDto {
+  @ApiProperty({ enum: ['weight'] })
+  type: 'weight';
+
+  value: number;
+}
+
+export class SymptomRecordDto extends BaseRecordDto {
+  @ApiProperty({ enum: ['symptom'] })
+  type: 'symptom';
+
+  description: string;
+  intensity: number;
+}
+
+export class DoseRecordDto extends BaseRecordDto {
+  @ApiProperty({ enum: ['dose'] })
+  type: 'dose';
+
+  medicationName: string;
+
+  @ApiProperty({ enum: DOSE_STATUSES })
+  status: DoseStatus;
+}
+
+export type RecordDto =
+  BloodPressureRecordDto | GlucoseRecordDto | WeightRecordDto | SymptomRecordDto | DoseRecordDto;
+
+export function toRecordDto(record: RecordDocument): RecordDto {
+  const common = {
     id: record.id,
-    type: record.type,
     occurredAt: record.occurredAt,
-    value: record.value,
-    fasting: record.fasting,
     notes: record.notes,
     createdAt: record.createdAt,
   };
+
+  switch (record.type) {
+    case 'blood-pressure':
+      return {
+        ...common,
+        type: record.type,
+        systolic: record.systolic,
+        diastolic: record.diastolic,
+      };
+    case 'glucose':
+      return { ...common, type: record.type, value: record.value, fasting: record.fasting };
+    case 'weight':
+      return { ...common, type: record.type, value: record.value };
+    case 'symptom':
+      return {
+        ...common,
+        type: record.type,
+        description: record.description,
+        intensity: record.intensity,
+      };
+    case 'dose':
+      return {
+        ...common,
+        type: record.type,
+        medicationName: record.medicationName,
+        status: record.status,
+      };
+  }
 }
