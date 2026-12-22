@@ -15,7 +15,7 @@ Pré-requisitos: Node 24 e Docker.
 ```sh
 nvm use                       # Node 24 (.nvmrc)
 npm install
-cp .env.example .env
+cp .env.example .env          # preencha a JWT_SECRET
 docker compose up -d --wait   # MongoDB em localhost:27017
 npm run start:dev             # http://localhost:3000/docs
 ```
@@ -24,11 +24,12 @@ npm run start:dev             # http://localhost:3000/docs
 
 Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
-| Variável    | Obrigatória | Padrão        | Descrição                                                    |
-| ----------- | ----------- | ------------- | ------------------------------------------------------------ |
-| `MONGO_URL` | sim         | —             | Connection string do MongoDB, terminando com o nome do banco |
-| `NODE_ENV`  | não         | `development` | `development`, `test` ou `production`                        |
-| `PORT`      | não         | `3000`        | Porta HTTP                                                   |
+| Variável     | Obrigatória | Padrão        | Descrição                                                                                   |
+| ------------ | ----------- | ------------- | ------------------------------------------------------------------------------------------- |
+| `MONGO_URL`  | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                |
+| `JWT_SECRET` | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32` |
+| `NODE_ENV`   | não         | `development` | `development`, `test` ou `production`                                                       |
+| `PORT`       | não         | `3000`        | Porta HTTP                                                                                  |
 
 ### Scripts
 
@@ -60,11 +61,17 @@ O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
 
 ## Endpoints
 
-| Método | Rota         | O que faz                         |
-| ------ | ------------ | --------------------------------- |
-| GET    | `/health`    | Saúde da API                      |
-| GET    | `/docs`      | Documentação interativa (Swagger) |
-| GET    | `/docs-json` | Documento OpenAPI                 |
+As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <token>`.
+
+| Método | Rota             | O que faz                                           |
+| ------ | ---------------- | --------------------------------------------------- |
+| POST   | `/auth/register` | Cadastra paciente ou cuidador                       |
+| POST   | `/auth/login`    | Devolve o token, válido por 1 dia                   |
+| GET    | `/users/me` 🔒   | Perfil de quem está logado                          |
+| PATCH  | `/users/me` 🔒   | Edita nome, fuso e metas; muda só o que for enviado |
+| GET    | `/health`        | Saúde da API                                        |
+| GET    | `/docs`          | Documentação interativa (Swagger)                   |
+| GET    | `/docs-json`     | Documento OpenAPI                                   |
 
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 
@@ -86,7 +93,10 @@ src/
 ├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
 ├── env.ts           # variáveis de ambiente
 ├── docs.ts          # Swagger
+├── auth/            # cadastro, login e guard que exige o token
 ├── errors/          # formato de erro e validação
-└── health/          # health check
+├── health/          # health check
+├── lib/             # funções de apoio
+└── users/           # usuários, perfil e metas
 test/                # testes e2e
 ```

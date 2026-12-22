@@ -63,7 +63,7 @@ function isOwnError(response: string | object): response is ErrorBody['error'] {
   return typeof response === 'object' && 'code' in response && 'message' in response;
 }
 
-function isDuplicateKey(exception: unknown): boolean {
+export function isDuplicateKey(exception: unknown): boolean {
   return (
     exception instanceof Error && 'code' in exception && exception.code === MONGO_DUPLICATE_KEY
   );

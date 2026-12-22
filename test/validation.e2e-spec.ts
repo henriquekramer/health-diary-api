@@ -3,6 +3,7 @@ import { Type } from 'class-transformer';
 import { IsEmail, IsInt, ValidateNested } from 'class-validator';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { Public } from '../src/auth/public.decorator.js';
 import type { ErrorDetail } from '../src/errors/error-response.js';
 import { createTestApp } from './create-test-app.js';
 
@@ -22,6 +23,7 @@ class ProbeDto {
 
 @Controller('probe')
 class ProbeController {
+  @Public()
   @Post()
   echo(@Body() dto: ProbeDto) {
     return dto;

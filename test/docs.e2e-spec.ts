@@ -23,4 +23,17 @@ describe('Documentação (e2e)', () => {
     expect(res.body.info.title).toBe('Health Diary API');
     expect(res.body.paths).toHaveProperty('/health');
   });
+
+  it('exige token por padrão e abre só as rotas públicas', async () => {
+    const { body } = await request(app.getHttpServer()).get('/docs-json').expect(200);
+
+    expect(body.components.securitySchemes.bearer).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+    });
+    expect(body.security).toEqual([{ bearer: [] }]);
+    expect(body.paths['/users/me'].get).not.toHaveProperty('security');
+    expect(body.paths['/health'].get.security).toEqual([]);
+    expect(body.paths['/auth/login'].post.security).toEqual([]);
+  });
 });

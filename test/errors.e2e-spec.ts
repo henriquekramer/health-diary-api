@@ -3,17 +3,20 @@ import { InjectConnection } from '@nestjs/mongoose';
 import { type Connection, Types } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { Public } from '../src/auth/public.decorator.js';
 import { createTestApp } from './create-test-app.js';
 
 @Controller('probe')
 class ProbeController {
   constructor(@InjectConnection() private readonly connection: Connection) {}
 
+  @Public()
   @Get('unexpected')
   unexpected() {
     throw new Error('senha do banco');
   }
 
+  @Public()
   @Get('duplicate')
   async duplicate() {
     // Todo `_id` é único, então repetir o mesmo valor já provoca o erro.
