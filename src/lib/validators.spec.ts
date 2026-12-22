@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { IsLessThan, IsPastDateTime } from './validators.js';
+import { HasMaxDecimalPlaces, IsLessThan, IsPastDateTime } from './validators.js';
 
 class Example {
   @IsPastDateTime()
@@ -68,5 +68,35 @@ describe('IsLessThan', () => {
     [1, undefined, false],
   ])('%j e %j: %j', (min, max, expected) => {
     expect(validateSync(plainToInstance(Range, { min, max })).length === 0).toBe(expected);
+  });
+});
+
+describe('HasMaxDecimalPlaces', () => {
+  class Example {
+    @HasMaxDecimalPlaces(1)
+    value: unknown;
+  }
+
+  it.each([
+    [70, true],
+    [70.5, true],
+    [0.1 + 0.7, false], // 0.7999999999999999
+    [70.55, false],
+    [1e-7, false],
+    [Infinity, false],
+    [NaN, false],
+    ['70.5', false],
+  ])('%j: %j', (value, expected) => {
+    expect(validateSync(plainToInstance(Example, { value })).length === 0).toBe(expected);
+  });
+
+  it('aceita todo peso com uma casa', () => {
+    const weights = Array.from({ length: 5000 }, (_, i) =>
+      Number(`${Math.floor(i / 10)}.${i % 10}`),
+    );
+
+    for (const value of weights) {
+      expect(validateSync(plainToInstance(Example, { value }))).toEqual([]);
+    }
   });
 });

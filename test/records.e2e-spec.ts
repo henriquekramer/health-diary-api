@@ -179,6 +179,7 @@ describe('Registros (e2e)', () => {
       ['weight', 'value', { value: 0.9 }],
       ['weight', 'value', { value: 500.1 }],
       ['weight', 'value', { value: 70.55 }],
+      ['weight', 'value', { value: 1e-7 }],
       ['weight', 'value', { value: '70' }],
       ['symptom', 'description', { description: '  ' }],
       ['symptom', 'description', { description: 'a'.repeat(501) }],
@@ -213,6 +214,71 @@ describe('Registros (e2e)', () => {
 
     it('recusa um tipo que não existe', async () => {
       await create('mood', { occurredAt }).expect(404);
+    });
+  });
+
+  describe('GET e DELETE /patients/:patientId/records/:id', () => {
+    const recordNotFound = { error: { code: 'NOT_FOUND', message: 'Registro não encontrado.' } };
+
+    function send(
+      method: 'get' | 'delete',
+      id: string,
+      { patientId = ana.user.id, token = ana.token }: { patientId?: string; token?: string } = {},
+    ) {
+      return request(app.getHttpServer())
+        [method](`/patients/${patientId}/records/${id}`)
+        .set('Authorization', `Bearer ${token}`);
+    }
+
+    it.each(Object.entries(examples))('mostra %s igual à criação', async (type, fields) => {
+      const body = { ...fields, occurredAt: glucose.occurredAt, notes: 'anotação' };
+      const created = await create(type, body).expect(201);
+
+      await send('get', created.body.id).expect(200).expect(created.body);
+    });
+
+    it('apaga só o registro pedido', async () => {
+      const first = await create('glucose', glucose).expect(201);
+      const second = await create('glucose', glucose).expect(201);
+
+      const res = await send('delete', first.body.id).expect(204);
+
+      expect(res.text).toBe('');
+      await send('get', first.body.id).expect(404).expect(recordNotFound);
+      await send('delete', first.body.id).expect(404).expect(recordNotFound);
+      await send('get', second.body.id).expect(200);
+    });
+
+    it('não mostra nem apaga registro de outro paciente', async () => {
+      const bruno = await createUser(app);
+      const { body } = await create('glucose', glucose, {
+        patientId: bruno.user.id,
+        token: bruno.token,
+      }).expect(201);
+
+      for (const method of ['get', 'delete'] as const) {
+        // Com o próprio id na rota, o guard deixa passar; quem barra é a busca pelo dono.
+        await send(method, body.id).expect(404).expect(recordNotFound);
+        await send(method, body.id, { patientId: bruno.user.id })
+          .expect(404)
+          .expect(patientNotFound);
+      }
+      expect(await recordsCollection().countDocuments()).toBe(1);
+    });
+
+    it.each(['get', 'delete'] as const)('recusa id malformado em %s', async (method) => {
+      const res = await send(method, 'abc').expect(400);
+
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(res.body.error.details[0].path).toBe('id');
+    });
+
+    it.each(['get', 'delete'] as const)('exige token em %s', async (method) => {
+      const { body } = await create('glucose', glucose).expect(201);
+
+      await request(app.getHttpServer())
+        [method](`/patients/${ana.user.id}/records/${body.id}`)
+        .expect(401);
     });
   });
 

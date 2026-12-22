@@ -42,6 +42,8 @@ As faixas só barram erro de digitação. Não dizem o que é saudável.
 
 **Data:** guardada e devolvida em UTC; o fuso enviado serve para achar o instante certo e não fica gravado. O `IsISO8601` da biblioteca não basta: aceita data sem fuso e formatos que o JavaScript não entende, como `2026-W10-1T10:00:00Z`. Por isso a regra soma um formato fixo à conferência do calendário.
 
+**Casas decimais:** o `maxDecimalPlaces` da biblioteca quebra com números como `1e-7`, e a resposta seria 500. O peso usa um validador próprio.
+
 **Acesso:** só o próprio paciente. Qualquer outro caso responde 404 `NOT_FOUND`, "Paciente não encontrado.": id de outro paciente, id inexistente ou malformado, e conta de cuidador, até com o próprio id. O guard roda antes da validação, então quem não tem acesso recebe 404 mesmo com o corpo inválido.
 
 **Registro:** a busca usa sempre `id` e `patientId` juntos. Registro inexistente ou de outro paciente responde 404, "Registro não encontrado.". Id de registro malformado responde 400.
@@ -53,7 +55,7 @@ As faixas só barram erro de digitação. Não dizem o que é saudável.
 ## Arquivos
 
 ```
-src/lib/validators.ts                 @IsPastDateTime() e @IsLessThan()
+src/lib/validators.ts                 @IsPastDateTime(), @IsLessThan() e @HasMaxDecimalPlaces()
 src/records/record.schema.ts          schema base e os cinco tipos
 src/records/records.service.ts        acesso à coleção
 src/records/records.controller.ts
@@ -115,17 +117,17 @@ O caminho completo com um tipo só. Os outros quatro repetem o molde.
 **Consome:** `PatientAccessGuard`, `toRecordDto`.
 **Produz:** `RecordsService.getById(patientId: string, id: string): Promise<RecordDocument>`; `RecordsService.remove(patientId: string, id: string): Promise<void>`.
 
-- [ ] Testes em `test/records.e2e-spec.ts`:
+- [x] Testes em `test/records.e2e-spec.ts`:
   1. ver um registro de cada tipo devolve o mesmo corpo da criação;
   2. apagar responde 204 sem corpo; depois, ver ou apagar de novo responde 404, e os outros registros continuam lá;
   3. com o próprio `patientId` e o id de um registro alheio, ver e apagar respondem 404, e o registro continua no banco;
   4. com o `patientId` alheio, ver e apagar respondem 404, "Paciente não encontrado.";
   5. id de registro malformado responde 400.
-- [ ] Teste em `test/docs.e2e-spec.ts`: a resposta de `GET /patients/{patientId}/records/{id}` lista os cinco formatos em `oneOf`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar.
-- [ ] README: rotas novas. Rodar as seis verificações.
-- [ ] Commit: `feat: ver e apagar registros`. Push, PR e CI verde.
+- [x] Teste em `test/docs.e2e-spec.ts`: a resposta de `GET /patients/{patientId}/records/{id}` lista os cinco formatos em `oneOf`.
+- [x] Rodar e ver falhar.
+- [x] Implementar.
+- [x] README: rotas novas. Rodar as seis verificações.
+- [x] Commit: `feat: ver e apagar registros`. Push, PR e CI verde.
 
 ---
 

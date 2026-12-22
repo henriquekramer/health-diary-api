@@ -1,18 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import {
-  IsBoolean,
-  IsIn,
-  IsInt,
-  IsNumber,
-  IsString,
-  Length,
-  Max,
-  Min,
-  ValidateIf,
-} from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsString, Length, Max, Min, ValidateIf } from 'class-validator';
 import { trim } from '../../lib/transforms.js';
-import { IsLessThan, IsPastDateTime } from '../../lib/validators.js';
+import { HasMaxDecimalPlaces, IsLessThan, IsPastDateTime } from '../../lib/validators.js';
 import { DOSE_STATUSES, type DoseStatus } from '../record.schema.js';
 
 class CreateRecordDto {
@@ -53,7 +43,7 @@ export class CreateGlucoseDto extends CreateRecordDto {
 }
 
 export class CreateWeightDto extends CreateRecordDto {
-  @IsNumber({ maxDecimalPlaces: 1 })
+  @HasMaxDecimalPlaces(1)
   @Min(1)
   @Max(500)
   value: number;

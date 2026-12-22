@@ -1,5 +1,5 @@
-import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
-import { ApiCreatedResponse } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
 import {
   CreateBloodPressureDto,
   CreateDoseDto,
@@ -16,10 +16,19 @@ import {
   type RecordDto,
   toRecordDto,
 } from './dto/record.dto.js';
+import { RecordParamsDto } from './dto/record-params.dto.js';
 import { PatientAccessGuard } from './patient-access.guard.js';
 import { RecordsService } from './records.service.js';
 
-// Uma rota por tipo: cada uma valida o próprio corpo, e o tipo vem da rota, nunca do corpo.
+const RECORD_DTOS = [
+  BloodPressureRecordDto,
+  GlucoseRecordDto,
+  WeightRecordDto,
+  SymptomRecordDto,
+  DoseRecordDto,
+];
+
+// Criar tem uma rota por tipo: cada uma valida o próprio corpo, e o tipo vem da rota.
 @Controller('patients/:patientId/records')
 @UseGuards(PatientAccessGuard)
 export class RecordsController {
@@ -68,5 +77,17 @@ export class RecordsController {
     @Body() dto: CreateDoseDto,
   ): Promise<RecordDto> {
     return toRecordDto(await this.records.create(patientId, { ...dto, type: 'dose' }));
+  }
+
+  @Get(':id')
+  @ApiOkResponse({ schema: { oneOf: RECORD_DTOS.map((dto) => ({ $ref: getSchemaPath(dto) })) } })
+  async getOne(@Param() { patientId, id }: RecordParamsDto): Promise<RecordDto> {
+    return toRecordDto(await this.records.getById(patientId, id));
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param() { patientId, id }: RecordParamsDto): Promise<void> {
+    await this.records.remove(patientId, id);
   }
 }

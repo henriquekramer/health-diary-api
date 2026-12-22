@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type {
@@ -24,5 +24,17 @@ export class RecordsService {
   /** O Mongoose escolhe o schema pelo `type` e converte o id e a data para os tipos do banco. */
   create(patientId: string, record: NewRecord): Promise<RecordDocument> {
     return this.recordModel.create({ ...record, patientId });
+  }
+
+  // Sempre `_id` e `patientId` juntos: só pelo `_id`, viria também o registro de outro paciente.
+  async getById(patientId: string, id: string): Promise<RecordDocument> {
+    const record = await this.recordModel.findOne({ _id: id, patientId });
+    if (!record) throw new NotFoundException('Registro não encontrado.');
+    return record;
+  }
+
+  async remove(patientId: string, id: string): Promise<void> {
+    const { deletedCount } = await this.recordModel.deleteOne({ _id: id, patientId });
+    if (deletedCount === 0) throw new NotFoundException('Registro não encontrado.');
   }
 }

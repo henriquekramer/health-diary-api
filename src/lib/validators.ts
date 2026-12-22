@@ -32,3 +32,15 @@ export function IsLessThan(property: string): PropertyDecorator {
     },
   });
 }
+
+/** O `maxDecimalPlaces` do `IsNumber` quebra com números como `1e-7`, e a API responderia 500. */
+export function HasMaxDecimalPlaces(places: number): PropertyDecorator {
+  return ValidateBy({
+    name: 'hasMaxDecimalPlaces',
+    validator: {
+      validate: (value: unknown) =>
+        Number.isFinite(value) && Number((value as number).toFixed(places)) === value,
+      defaultMessage: () => `$property deve ser um número com até ${places} casa(s) decimal(is)`,
+    },
+  });
+}

@@ -63,15 +63,20 @@ O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
 
 As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <token>`.
 
-| Método | Rota             | O que faz                                           |
-| ------ | ---------------- | --------------------------------------------------- |
-| POST   | `/auth/register` | Cadastra paciente ou cuidador                       |
-| POST   | `/auth/login`    | Devolve o token, válido por 1 dia                   |
-| GET    | `/users/me` 🔒   | Perfil de quem está logado                          |
-| PATCH  | `/users/me` 🔒   | Edita nome, fuso e metas; muda só o que for enviado |
-| GET    | `/health`        | Saúde da API                                        |
-| GET    | `/docs`          | Documentação interativa (Swagger)                   |
-| GET    | `/docs-json`     | Documento OpenAPI                                   |
+| Método | Rota                                     | O que faz                                                                               |
+| ------ | ---------------------------------------- | --------------------------------------------------------------------------------------- |
+| POST   | `/auth/register`                         | Cadastra paciente ou cuidador                                                           |
+| POST   | `/auth/login`                            | Devolve o token, válido por 1 dia                                                       |
+| GET    | `/users/me` 🔒                           | Perfil de quem está logado                                                              |
+| PATCH  | `/users/me` 🔒                           | Edita nome, fuso e metas; muda só o que for enviado                                     |
+| POST   | `/patients/:patientId/records/<type>` 🔒 | Cria um registro; `<type>` é `blood-pressure`, `glucose`, `weight`, `symptom` ou `dose` |
+| GET    | `/patients/:patientId/records/:id` 🔒    | Mostra um registro                                                                      |
+| DELETE | `/patients/:patientId/records/:id` 🔒    | Apaga um registro                                                                       |
+| GET    | `/health`                                | Saúde da API                                                                            |
+| GET    | `/docs`                                  | Documentação interativa (Swagger)                                                       |
+| GET    | `/docs-json`                             | Documento OpenAPI                                                                       |
+
+Só o próprio paciente acessa os seus registros; para qualquer outra conta, a resposta é 404. `occurredAt` exige o fuso, como em `2026-01-10T08:00:00-03:00`, e é devolvido em UTC.
 
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 
@@ -97,6 +102,7 @@ src/
 ├── errors/          # formato de erro e validação
 ├── health/          # health check
 ├── lib/             # funções de apoio
+├── records/         # registros de saúde, uma coleção para os cinco tipos
 └── users/           # usuários, perfil e metas
 test/                # testes e2e
 ```

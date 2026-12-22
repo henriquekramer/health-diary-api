@@ -36,4 +36,21 @@ describe('Documentação (e2e)', () => {
     expect(body.paths['/health'].get.security).toEqual([]);
     expect(body.paths['/auth/login'].post.security).toEqual([]);
   });
+
+  it('mostra os cinco formatos de registro', async () => {
+    const { body } = await request(app.getHttpServer()).get('/docs-json').expect(200);
+
+    const { get } = body.paths['/patients/{patientId}/records/{id}'];
+    const { oneOf } = get.responses['200'].content['application/json'].schema;
+    const names = oneOf.map((schema: { $ref: string }) => schema.$ref.split('/').at(-1));
+
+    expect(names).toEqual([
+      'BloodPressureRecordDto',
+      'GlucoseRecordDto',
+      'WeightRecordDto',
+      'SymptomRecordDto',
+      'DoseRecordDto',
+    ]);
+    for (const name of names) expect(body.components.schemas).toHaveProperty(name);
+  });
 });
