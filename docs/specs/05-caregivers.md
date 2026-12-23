@@ -98,7 +98,7 @@ src/lib/id-params.dto.ts                  valida o :id da rota
 **Consome:** `Roles`, `toCareLinkDto`.
 **Produz:** `CareLinksService.answer(user: AuthUser, id: string, status: 'accepted' | 'declined'): Promise<CareLinkDocument>`; `CareLinksService.revoke(patientId: string, id: string): Promise<CareLinkDocument>`; `IdParamsDto`.
 
-- [ ] Testes em `test/care-links.e2e-spec.ts`:
+- [x] Testes em `test/care-links.e2e-spec.ts`:
   1. aceitar responde 200 com `accepted` e passa a mostrar fuso e metas do paciente; recusar responde `declined`, sem eles;
   2. o paciente revoga um convite pendente e um vínculo aceito; depois, o cuidador deixa de ver fuso e metas;
   3. cada transição inválida da tabela responde 409 com a mensagem definida;
@@ -106,9 +106,9 @@ src/lib/id-params.dto.ts                  valida o :id da rota
   5. papel errado recebe 403; id malformado, 400; id inexistente, 404;
   6. depois de recusar ou revogar, um novo convite é aceito pela API;
   7. aceitar e revogar ao mesmo tempo sempre termina em `revoked`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `findOneAndUpdate`, filtrando pelo estado de origem.
-- [ ] Commit: `feat: aceitar, recusar e revogar vínculo`.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `findOneAndUpdate`, filtrando pelo estado de origem.
+- [x] Commit: `feat: aceitar, recusar e revogar vínculo`.
 
 ## Tarefa 3: leitura pelo cuidador
 

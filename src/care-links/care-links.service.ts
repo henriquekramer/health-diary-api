@@ -1,10 +1,16 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthUser } from '../auth/current-user.decorator.js';
 import { isDuplicateKey } from '../errors/error-response.js';
 import { UsersService } from '../users/users.service.js';
-import { CareLink, type CareLinkDocument } from './care-link.schema.js';
+import { CareLink, type CareLinkDocument, type CareLinkStatus } from './care-link.schema.js';
+
+/** O que se busca do paciente para mostrar ao cuidador. */
+const PATIENT_FIELDS = 'name timezone targets';
+
+/** Um vínculo e quem precisa ser dono dele. */
+type OwnedLink = { _id: string } & ({ patientId: string } | { caregiverEmail: string });
 
 @Injectable()
 export class CareLinksService {
@@ -35,6 +41,53 @@ export class CareLinksService {
     return this.careLinkModel
       .find({ caregiverEmail: email })
       .sort({ _id: -1 })
-      .populate('patient', 'name');
+      .populate('patient', PATIENT_FIELDS);
+  }
+
+  /** O cuidador aceita ou recusa um convite que recebeu. */
+  async answer(
+    user: AuthUser,
+    id: string,
+    status: 'accepted' | 'declined',
+  ): Promise<CareLinkDocument> {
+    const { email } = await this.users.getById(user.id);
+    const link = await this.changeStatus({ _id: id, caregiverEmail: email }, ['pending'], status);
+    if (!link) throw new ConflictException('O convite não está mais pendente.');
+
+    return link.populate('patient', PATIENT_FIELDS);
+  }
+
+  /** O paciente cancela um convite pendente ou encerra um vínculo aceito. */
+  async revoke(patientId: string, id: string): Promise<CareLinkDocument> {
+    const link = await this.changeStatus(
+      { _id: id, patientId },
+      ['pending', 'accepted'],
+      'revoked',
+    );
+    if (!link) throw new ConflictException('O vínculo já foi encerrado.');
+
+    return link;
+  }
+
+  /**
+   * Confere o estado e grava numa operação só. Ler antes e gravar depois deixaria um aceite desfazer
+   * uma revogação feita no intervalo. Devolve `null` se o vínculo não está em nenhum estado de `from`.
+   */
+  private async changeStatus(
+    ownedLink: OwnedLink,
+    from: CareLinkStatus[],
+    to: CareLinkStatus,
+  ): Promise<CareLinkDocument | null> {
+    const link = await this.careLinkModel.findOneAndUpdate(
+      { ...ownedLink, status: { $in: from } },
+      { $set: { status: to } },
+      { returnDocument: 'after' },
+    );
+
+    // Não mudou nada: ou o vínculo não é de quem pediu, ou já está em outro estado.
+    if (!link && !(await this.careLinkModel.exists(ownedLink))) {
+      throw new NotFoundException('Convite não encontrado.');
+    }
+    return link;
   }
 }
