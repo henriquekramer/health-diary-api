@@ -12,5 +12,6 @@ import { CareLinksService } from './care-links.service.js';
   ],
   controllers: [CareLinksController],
   providers: [CareLinksService],
+  exports: [CareLinksService],
 })
 export class CareLinksModule {}

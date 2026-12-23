@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { isValidObjectId, type Model } from 'mongoose';
 import type { AuthUser } from '../auth/current-user.decorator.js';
 import { isDuplicateKey } from '../errors/error-response.js';
 import { UsersService } from '../users/users.service.js';
@@ -67,6 +67,20 @@ export class CareLinksService {
     if (!link) throw new ConflictException('O vínculo já foi encerrado.');
 
     return link;
+  }
+
+  /** Se o cuidador tem, agora, um vínculo aceito com o paciente. */
+  async hasAccess(patientId: string, caregiverId: string): Promise<boolean> {
+    // O id vem da rota, ainda sem validação: malformado, daria erro na consulta.
+    if (!isValidObjectId(patientId)) return false;
+
+    const { email } = await this.users.getById(caregiverId);
+    const link = await this.careLinkModel.exists({
+      patientId,
+      caregiverEmail: email,
+      status: 'accepted',
+    });
+    return link !== null;
   }
 
   /**

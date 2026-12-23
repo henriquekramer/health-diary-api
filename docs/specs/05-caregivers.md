@@ -115,7 +115,7 @@ src/lib/id-params.dto.ts                  valida o :id da rota
 **Consome:** `CareLinksService`, `PatientAccessGuard`.
 **Produz:** `CareLinksService.hasAccess(patientId: string, caregiverId: string): Promise<boolean>`; `CaregiverCanRead(): MethodDecorator`.
 
-- [ ] Testes em `test/caregiver-access.e2e-spec.ts`:
+- [x] Testes em `test/caregiver-access.e2e-spec.ts`:
   1. com vínculo aceito, o cuidador lista e vê os registros do paciente;
   2. com vínculo aceito, criar cada tipo e apagar respondem 403, mesmo com o corpo inválido, e nada muda no banco;
   3. sem vínculo, ou com ele pendente, recusado ou revogado, ler e escrever respondem 404;
@@ -123,11 +123,11 @@ src/lib/id-params.dto.ts                  valida o :id da rota
   5. aceitar o convite de um paciente não dá acesso a outro;
   6. o cuidador em outro fuso vê os dias no fuso do paciente;
   7. paciente com o id de outro paciente, id de cuidador e id malformado continuam em 404.
-- [ ] Teste unitário do guard: rota sem `@CaregiverCanRead()` recusa cuidador com vínculo.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. As duas rotas `GET` de registros recebem `@CaregiverCanRead()`.
-- [ ] README e CLAUDE.md: rotas e convenção de acesso. Rodar as seis verificações.
-- [ ] Commit: `feat: leitura dos registros pelo cuidador`. Push, PR e CI verde.
+- [x] Teste unitário do guard: rota sem `@CaregiverCanRead()` recusa cuidador com vínculo.
+- [x] Rodar e ver falhar.
+- [x] Implementar. As duas rotas `GET` de registros recebem `@CaregiverCanRead()`.
+- [x] README e CLAUDE.md: rotas e convenção de acesso. Rodar as seis verificações.
+- [x] Commit: `feat: leitura dos registros pelo cuidador`. Push, PR e CI verde.
 
 ---
 

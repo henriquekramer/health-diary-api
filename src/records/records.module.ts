@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CareLinksModule } from '../care-links/care-links.module.js';
 import {
   BloodPressure,
   BloodPressureSchema,
@@ -21,6 +22,8 @@ import { RecordsService } from './records.service.js';
 @Module({
   imports: [
     UsersModule,
+    // O `PatientAccessGuard` usa o `CareLinksService`.
+    CareLinksModule,
     MongooseModule.forFeature([
       {
         name: HealthRecord.name,
