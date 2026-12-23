@@ -10,6 +10,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
+import { CaregiverCanRead } from '../care-links/caregiver-can-read.decorator.js';
+import { PatientAccessGuard } from '../care-links/patient-access.guard.js';
 import {
   CreateBloodPressureDto,
   CreateDoseDto,
@@ -29,7 +31,6 @@ import {
   toRecordDto,
 } from './dto/record.dto.js';
 import { RecordParamsDto } from './dto/record-params.dto.js';
-import { PatientAccessGuard } from './patient-access.guard.js';
 import { RecordsService } from './records.service.js';
 
 // Criar tem uma rota por tipo: cada uma valida o próprio corpo, e o tipo vem da rota.
@@ -83,6 +84,7 @@ export class RecordsController {
     return toRecordDto(await this.records.create(patientId, { ...dto, type: 'dose' }));
   }
 
+  @CaregiverCanRead()
   @Get()
   @ApiOkResponse({ type: RecordPageDto })
   async list(
@@ -93,6 +95,7 @@ export class RecordsController {
     return { records: records.map(toRecordDto), page: query.page, limit: query.limit, total };
   }
 
+  @CaregiverCanRead()
   @Get(':id')
   @ApiOkResponse({ schema: ANY_RECORD_SCHEMA })
   async getOne(@Param() { patientId, id }: RecordParamsDto): Promise<RecordDto> {

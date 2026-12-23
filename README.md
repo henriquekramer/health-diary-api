@@ -69,6 +69,10 @@ As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <
 | POST   | `/auth/login`                            | Devolve o token, válido por 1 dia                                                       |
 | GET    | `/users/me` 🔒                           | Perfil de quem está logado                                                              |
 | PATCH  | `/users/me` 🔒                           | Edita nome, fuso e metas; muda só o que for enviado                                     |
+| POST   | `/care-links` 🔒                         | Paciente convida um cuidador por e-mail                                                 |
+| GET    | `/care-links` 🔒                         | Paciente vê os convites que enviou; cuidador, os que recebeu                            |
+| POST   | `/care-links/:id/accept`, `/decline` 🔒  | Cuidador aceita ou recusa um convite pendente                                           |
+| POST   | `/care-links/:id/revoke` 🔒              | Paciente cancela o convite ou encerra o acesso                                          |
 | POST   | `/patients/:patientId/records/<type>` 🔒 | Cria um registro; `<type>` é `blood-pressure`, `glucose`, `weight`, `symptom` ou `dose` |
 | GET    | `/patients/:patientId/records` 🔒        | Linha do tempo, do mais recente ao mais antigo                                          |
 | GET    | `/patients/:patientId/records/:id` 🔒    | Mostra um registro                                                                      |
@@ -77,7 +81,9 @@ As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <
 | GET    | `/docs`                                  | Documentação interativa (Swagger)                                                       |
 | GET    | `/docs-json`                             | Documento OpenAPI                                                                       |
 
-Só o próprio paciente acessa os seus registros; para qualquer outra conta, a resposta é 404. `occurredAt` exige o fuso, como em `2026-01-10T08:00:00-03:00`, e é devolvido em UTC.
+O paciente lê e escreve os próprios registros. O cuidador com vínculo aceito só lê: criar ou apagar responde 403. Para qualquer outra conta, a resposta é 404. A revogação vale já na requisição seguinte.
+
+`occurredAt` exige o fuso, como em `2026-01-10T08:00:00-03:00`, e é devolvido em UTC.
 
 A linha do tempo responde `{ records, page, limit, total }` e aceita, todos opcionais:
 
@@ -107,7 +113,8 @@ src/
 ├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
 ├── env.ts           # variáveis de ambiente
 ├── docs.ts          # Swagger
-├── auth/            # cadastro, login e guard que exige o token
+├── auth/            # cadastro, login e guards de token e de papel
+├── care-links/      # convites, vínculo e guard de acesso aos dados do paciente
 ├── errors/          # formato de erro e validação
 ├── health/          # health check
 ├── lib/             # funções de apoio

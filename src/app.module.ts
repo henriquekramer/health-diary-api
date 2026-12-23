@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './auth/auth.module.js';
+import { CareLinksModule } from './care-links/care-links.module.js';
 import { envSchema, type Env } from './env.js';
 import { ErrorFilter } from './errors/error.filter.js';
 import { createValidationPipe } from './errors/validation.js';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
     UsersModule,
     RecordsModule,
+    CareLinksModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },
