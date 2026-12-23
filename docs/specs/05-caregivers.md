@@ -79,7 +79,7 @@ src/lib/id-params.dto.ts                  valida o :id da rota
 - `CareLinksService.listFor(user: AuthUser): Promise<CareLinkDocument[]>`
 - `toCareLinkDto(link: CareLinkDocument): CareLinkDto`
 
-- [ ] Testes em `test/care-links.e2e-spec.ts`:
+- [x] Testes em `test/care-links.e2e-spec.ts`:
   1. convite responde 201 com `pending`, e-mail em minúsculas e sem `patient`; a resposta tem os mesmos campos para e-mail com e sem conta;
   2. e-mail inválido, ausente ou como objeto responde 400;
   3. convite repetido responde 409, também com o e-mail em maiúsculas; de três convites simultâneos, só um é criado;
@@ -89,9 +89,9 @@ src/lib/id-params.dto.ts                  valida o :id da rota
   7. o cuidador lista só os que recebeu, com `id` e nome do paciente, sem fuso, metas, e-mail nem hash;
   8. convite feito antes do cadastro aparece para quem se cadastra depois com aquele e-mail;
   9. paciente cujo e-mail foi convidado não vê o convite na lista.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. O paciente vem junto com o vínculo pelo `populate` do Mongoose, que faz uma consulta só para a lista toda.
-- [ ] Commit: `feat: convite de cuidador`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. O paciente vem junto com o vínculo pelo `populate` do Mongoose, que faz uma consulta só para a lista toda.
+- [x] Commit: `feat: convite de cuidador`.
 
 ## Tarefa 2: aceitar, recusar e revogar
 
