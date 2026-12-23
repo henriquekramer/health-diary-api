@@ -51,7 +51,7 @@ src/reports      relatórios por agregação
 
 **`users`**: `name`, `email` (único, minúsculo), `passwordHash`, `role` (`patient` ou `caregiver`), `timezone` (padrão `America/Sao_Paulo`), `targets` (embutido, só paciente), `createdAt`.
 
-**`care_links`**: `patientId`, `caregiverEmail`, `caregiverId` (preenchido no aceite), `status` (`pending`, `accepted`, `declined`, `revoked`), `createdAt`. Índice único parcial impede dois vínculos ativos (`pending` ou `accepted`) entre o mesmo paciente e e-mail.
+**`care_links`**: `patientId`, `caregiverEmail`, `status` (`pending`, `accepted`, `declined`, `revoked`), `createdAt`. Índice único parcial impede dois vínculos ativos (`pending` ou `accepted`) entre o mesmo paciente e e-mail.
 
 **`records`**: campos comuns `patientId`, `type`, `occurredAt`, `notes` (opcional), `createdAt`, mais os campos de cada tipo:
 
