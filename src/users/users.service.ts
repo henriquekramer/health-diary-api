@@ -52,6 +52,12 @@ export class UsersService {
     return user;
   }
 
+  /** Os ids das contas com esses e-mails. E-mail sem conta fica de fora. */
+  async idsByEmails(emails: string[]): Promise<string[]> {
+    const users = await this.userModel.find({ email: { $in: emails } }).select('_id');
+    return users.map(({ id }) => id);
+  }
+
   /** Única consulta que traz o hash da senha. */
   findByEmailWithPassword(email: string): Promise<UserDocument | null> {
     return this.userModel.findOne({ email }).select('+passwordHash').exec();

@@ -100,14 +100,14 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
 
 **Produz:** `CareLinksService.caregiverIdsOf(patientId: string): Promise<string[]>` e `patientIdsOf(caregiverId: string): Promise<string[]>`, os dois só com vínculos aceitos.
 
-- [ ] Testes em `test/notifications.e2e-spec.ts`:
+- [x] Testes em `test/notifications.e2e-spec.ts`:
   1. dois cuidadores com vínculo aceito recebem, cada um o seu, com o nome do paciente;
   2. convite pendente, recusado ou revogado não recebe;
   3. quem aceita depois não vê os avisos anteriores;
   4. ao revogar, os avisos daquele paciente somem, e os de outro paciente ficam;
   5. ao refazer o vínculo, os antigos voltam.
-- [ ] Rodar e ver falhar. Implementar.
-- [ ] As seis verificações. Commit: `feat: aviso para os cuidadores`.
+- [x] Rodar e ver falhar. Implementar.
+- [x] As seis verificações. Commit: `feat: aviso para os cuidadores`.
 
 ## Tarefa 3: Lido, registro apagado e seed
 
