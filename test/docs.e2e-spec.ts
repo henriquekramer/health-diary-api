@@ -37,6 +37,14 @@ describe('Documentação (e2e)', () => {
     expect(body.paths['/auth/login'].post.security).toEqual([]);
   });
 
+  it('avisa do limite de tentativas no login e no cadastro', async () => {
+    const { body } = await request(app.getHttpServer()).get('/docs-json').expect(200);
+
+    expect(body.paths['/auth/login'].post.responses).toHaveProperty('429');
+    expect(body.paths['/auth/register'].post.responses).toHaveProperty('429');
+    expect(body.paths['/users/me'].get.responses).not.toHaveProperty('429');
+  });
+
   it('mostra os cinco formatos de registro', async () => {
     const { body } = await request(app.getHttpServer()).get('/docs-json').expect(200);
 

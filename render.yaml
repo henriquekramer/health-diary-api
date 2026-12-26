@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Configuração do deploy no Render. Nenhum segredo aqui. A versão do Node vem do .nvmrc.
+services:
+  - type: web
+    name: health-diary-api
+    runtime: node
+    plan: free
+    # A mesma região do banco, para as consultas não atravessarem o mapa.
+    region: virginia
+    branch: main
+    # Só publica um commit da main depois que o CI dele passa.
+    autoDeployTrigger: checksPass
+    # Com NODE_ENV=production, o npm pularia as dependências de desenvolvimento, e o build precisa delas.
+    buildCommand: npm ci --include=dev && npm run build
+    # Sem passar pelo npm, para o sinal de encerramento chegar direto à API.
+    startCommand: node dist/main
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Quantos proxies o Render põe na frente da API. Define o IP usado no limite de tentativas.
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      # O Render gera o valor na criação e o mantém nos próximos deploys.
+      - key: JWT_SECRET
+        generateValue: true
+      # Pedida no painel na criação: contém a senha do banco.
+      - key: MONGO_URL
+        sync: false

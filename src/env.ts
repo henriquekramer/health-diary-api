@@ -10,6 +10,8 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // Tudo em process.env é texto; o coerce converte "3000" para 3000.
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // Quantos proxies há entre quem chama e a API. Alto demais, deixa forjar o IP e burlar o limite de login.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
   MONGO_URL: z
     .url({ protocol: /^mongodb(\+srv)?$/ })
     .refine(hasDatabaseName, 'Informe o nome do banco no fim da URL.'),

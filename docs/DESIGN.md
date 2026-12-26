@@ -102,11 +102,13 @@ Os três relatórios também aceitam `from` e `to`. Uma rota de criação por ti
 8. **Adesão:** `taken / (taken + skipped)` das doses registradas. Doses que ninguém registrou não contam. Sem doses, o percentual é `null`.
 9. **Erros:** formato único `{ error: { code, message, details } }`, igual ao do projeto anterior.
 10. **Senha:** só como hash; nenhuma resposta a expõe. Login com e-mail inexistente ou senha errada responde igual. Cadastro com e-mail já usado responde 409.
+11. **Tentativas:** login e cadastro aceitam 10 requisições por IP a cada 15 minutos, contadas em separado e incluindo as que dão certo. Além disso, 429.
 
 **Limitações aceitas**, que um produto real precisaria resolver:
 
 - Sem verificação de e-mail, alguém poderia se cadastrar com o e-mail de um convidado.
 - O 409 no cadastro revela que o e-mail já tem conta.
+- O limite de tentativas é por IP e fica na memória: quem usa a mesma rede divide o limite, ele zera quando a API reinicia, e não detém um ataque vindo de muitos IPs.
 - Uma conta tem um papel só. Quem já é paciente precisa de outro e-mail para ser cuidador, e um convite ao e-mail de um paciente fica pendente.
 
 ## Extras

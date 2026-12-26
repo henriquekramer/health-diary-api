@@ -34,7 +34,7 @@ describe('Validação (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    app = await createTestApp([ProbeController]);
+    app = await createTestApp({ controllers: [ProbeController] });
   });
 
   afterAll(async () => {

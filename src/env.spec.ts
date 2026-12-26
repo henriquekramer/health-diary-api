@@ -15,6 +15,7 @@ describe('envSchema', () => {
       ...required,
       NODE_ENV: 'development',
       PORT: 3000,
+      TRUST_PROXY_HOPS: 0,
     });
   });
 
@@ -24,6 +25,10 @@ describe('envSchema', () => {
 
   it.each(['abc', '', '0', '65536', '3000.5'])('recusa PORT=%j', (PORT) => {
     expect(accepts({ PORT })).toBe(false);
+  });
+
+  it.each(['-1', '1.5', '11', 'true'])('recusa TRUST_PROXY_HOPS=%j', (TRUST_PROXY_HOPS) => {
+    expect(accepts({ TRUST_PROXY_HOPS })).toBe(false);
   });
 
   it('recusa NODE_ENV desconhecido', () => {
