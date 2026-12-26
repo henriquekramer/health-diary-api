@@ -26,7 +26,9 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 - Só roda com `NODE_ENV` diferente de `production` **e** banco em `localhost` ou `127.0.0.1`. A segunda condição protege quem deixou a URL do Atlas no `.env`.
 - Contas: Ana (paciente), Carla (cuidadora, vínculo aceito com Ana) e Bruno (paciente, convite pendente para Carla).
-- Ana recebe 60 dias de registros dos cinco tipos, contados a partir de hoje, com valores fixos por dia, sem sorteio. Há dias fora das metas, doses puladas e glicemia em jejum e fora dele, para os três relatórios terem o que mostrar.
+- Os e-mails são `ana.demo@example.com` e parecidos, para não coincidir com contas criadas à mão.
+- A recusa vem antes de conectar ao banco.
+- Ana recebe 60 dias de registros dos cinco tipos, terminando ontem, com valores fixos por dia, sem sorteio. Há dias fora das metas, doses puladas e glicemia em jejum e fora dele, para os três relatórios terem o que mostrar.
 - Rodar de novo recria os dados dessas três contas e não toca nas demais.
 
 ## Decisões
@@ -49,7 +51,8 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 | `src/auth/auth.module.ts`, `src/auth/auth.controller.ts` | `ThrottlerModule` e `ThrottlerGuard` |
 | `src/seed.ts` | Entrada do script: confere o ambiente, roda e encerra |
 | `src/seed/assert-local-database.ts` | A recusa |
-| `src/seed/seeder.ts` | Os dados |
+| `src/seed/seeder.ts` | Contas e vínculos; apaga e recria |
+| `src/seed/demo-records.ts` | Os registros de Ana |
 | `render.yaml` | Configuração do Render |
 
 ---
@@ -70,15 +73,15 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 ## Tarefa 2: Seed
 
-- [ ] Teste unitário da recusa: `production` com banco local, URL `mongodb+srv` do Atlas, host que só começa com `localhost` (`localhost.exemplo.com`) e lista com um host remoto são recusados; `localhost` e `127.0.0.1` passam.
-- [ ] Testes em `test/seed.e2e-spec.ts`:
+- [x] Teste unitário da recusa: `production` com banco local, URL `mongodb+srv` do Atlas, host que só começa com `localhost` (`localhost.exemplo.com`) e lista com um host remoto são recusados; `localhost` e `127.0.0.1` passam.
+- [x] Testes em `test/seed.e2e-spec.ts`:
   1. as três contas fazem login; Carla lê os registros de Ana e não os de Bruno;
   2. os três relatórios de Ana vêm com dados, e a adesão fica entre 0 e 100, sem ser nenhum dos dois;
   3. nenhum registro no futuro;
   4. rodar duas vezes mantém as mesmas quantidades e preserva os dados de outra conta.
-- [ ] Implementar. README: `npm run seed` e as contas.
-- [ ] Rodar o seed no banco local e conferir pelo Swagger.
-- [ ] As seis verificações. Commit: `feat: seed de dados fictícios`.
+- [x] Implementar. README: `npm run seed` e as contas.
+- [x] Rodar o seed no banco local e conferir pelo Swagger.
+- [x] As seis verificações. Commit: `feat: seed de dados fictícios`.
 
 ## Tarefa 3: Configuração do deploy
 

@@ -34,16 +34,29 @@ Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
 ### Scripts
 
-| Script               | O que faz                             |
-| -------------------- | ------------------------------------- |
-| `npm run start:dev`  | Sobe a API e recarrega a cada mudança |
-| `npm run build`      | Compila para `dist/`                  |
-| `npm run start:prod` | Roda o que foi compilado              |
-| `npm test`           | Testes unitários                      |
-| `npm run test:e2e`   | Testes com requisições HTTP           |
-| `npm run typecheck`  | Verifica os tipos                     |
-| `npm run lint`       | oxlint                                |
-| `npm run format`     | Formata com Prettier                  |
+| Script               | O que faz                                        |
+| -------------------- | ------------------------------------------------ |
+| `npm run start:dev`  | Sobe a API e recarrega a cada mudança            |
+| `npm run build`      | Compila para `dist/`                             |
+| `npm run start:prod` | Roda o que foi compilado                         |
+| `npm run seed`       | Cria contas e registros fictícios no banco local |
+| `npm test`           | Testes unitários                                 |
+| `npm run test:e2e`   | Testes com requisições HTTP                      |
+| `npm run typecheck`  | Verifica os tipos                                |
+| `npm run lint`       | oxlint                                           |
+| `npm run format`     | Formata com Prettier                             |
+
+### Dados fictícios
+
+`npm run seed` cria três contas, todas com a senha `senha-demo-123`:
+
+| Conta                    | Papel     | O que tem                       |
+| ------------------------ | --------- | ------------------------------- |
+| `ana.demo@example.com`   | paciente  | 60 dias de registros, até ontem |
+| `bruno.demo@example.com` | paciente  | Um convite pendente para Carla  |
+| `carla.demo@example.com` | cuidadora | Acesso aos registros de Ana     |
+
+Rodar de novo recria essas três e preserva as demais contas. O script se recusa a rodar em produção ou em um banco que não seja local.
 
 ### Banco local
 
@@ -127,6 +140,7 @@ src/
 ├── errors/          # formato de erro e validação
 ├── health/          # health check
 ├── lib/             # funções de apoio
+├── seed.ts, seed/   # dados fictícios para o banco local
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
 ├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas
