@@ -6,7 +6,8 @@ import { configureApp } from './configure-app.js';
 import type { Env } from './env.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Guarda as mensagens da partida até o Pino assumir, para nenhuma sair em outro formato.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
   configureApp(app, config.get('TRUST_PROXY_HOPS', { infer: true }));

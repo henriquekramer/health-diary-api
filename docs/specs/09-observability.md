@@ -73,16 +73,17 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 
 ## Tarefa 1: Uma linha por requisição
 
-**Produz:** `loggerOptions(nodeEnv: Env['NODE_ENV']): Params`.
+**Produz:** `loggerOptions(nodeEnv: Env['NODE_ENV'])`, com as opções do Pino.
 
-- [ ] Testes em `test/logging.e2e-spec.ts`, com o log gravado em memória:
+- [x] Testes em `test/logging.e2e-spec.ts`, com o log gravado em memória:
   1. sucesso, 404 e 401 geram uma linha cada, com método, caminho, status e duração, e a mensagem as resume; um 500 sai como `error`;
   2. `X-Request-Id` da resposta é o `req.id` da linha; um enviado por quem chama é ignorado;
   3. com token, a linha traz o `userId`;
   4. cadastro, login e registro de pressão não deixam senha, token, e-mail, nome nem valores no log; a query string também não aparece;
-  5. `/health` não gera linha.
-- [ ] Rodar e ver falhar. Implementar.
-- [ ] As seis verificações. Commit: `feat: log de cada requisição`.
+  5. `/health` não gera linha;
+  6. ao subir, sai só o aviso de que a API está no ar.
+- [x] Rodar e ver falhar. Implementar.
+- [x] As seis verificações. Commit: `feat: log de cada requisição`.
 
 ## Tarefa 2: Erros sem dados sensíveis
 
