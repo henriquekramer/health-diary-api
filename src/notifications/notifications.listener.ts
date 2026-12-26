@@ -27,7 +27,7 @@ export class NotificationsListener {
     return this.reportFailure(this.notifications.removeByRecord(recordId));
   }
 
-  // Sem isto, o pacote de eventos gravaria a mensagem original do erro, sem a limpeza.
+  // Sem isto, o pacote de eventos só gravaria no log, e a falha não chegaria ao Sentry.
   private async reportFailure(work: Promise<void>): Promise<void> {
     try {
       await work;

@@ -153,7 +153,7 @@ Erros seguem sempre o mesmo formato, e `details` só aparece em erros de valida�
 
 Cada requisição, menos o health check, gera uma linha de log com método, caminho, status, duração e, quando há login, o id do usuário. Em produção ela sai em JSON; em desenvolvimento, em texto colorido.
 
-Toda resposta traz o cabeçalho `X-Request-Id`. Um erro interno responde 500 com mensagem genérica, e a causa vai para o log e, se configurado, para o Sentry, com o mesmo id. Senhas, tokens, nomes, e-mails e medições não saem da API por nenhum dos dois.
+Toda resposta traz o cabeçalho `X-Request-Id`. Um erro interno responde 500 com mensagem genérica, e a causa vai para o log e, se configurado, para o Sentry, com o mesmo id. O corpo das requisições, os cabeçalhos e a query string não vão para nenhum dos dois. A mensagem original do erro vai.
 
 ## Estrutura
 
@@ -171,7 +171,7 @@ src/
 ├── lib/             # funções de apoio
 ├── seed.ts, seed/   # dados fictícios para o banco local
 ├── notifications/   # avisos de valores fora das metas
-├── observability/   # log e envio de erros, sem dados sensíveis
+├── observability/   # log das requisições e envio de erros
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
 ├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas

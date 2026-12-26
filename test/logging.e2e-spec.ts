@@ -1,5 +1,4 @@
 import { Controller, Get, type INestApplication } from '@nestjs/common';
-import { Error as MongooseError } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { Public } from '../src/auth/public.decorator.js';
@@ -13,12 +12,6 @@ class ProbeController {
   @Get('fail')
   fail() {
     throw new TypeError('falha proposital');
-  }
-
-  @Public()
-  @Get('fail-with-value')
-  failWithValue() {
-    throw new MongooseError.CastError('Number', 'valor-secreto', 'systolic');
   }
 }
 
@@ -152,16 +145,6 @@ describe('Log das requisições (e2e)', () => {
     expect(cause.req.id).toBe(line.req.id);
     expect(cause.req.id).toBe(res.headers['x-request-id']);
     expect(others).toEqual([]);
-  });
-
-  it('num erro do banco, a causa diz o campo e não o valor', async () => {
-    await request(app.getHttpServer()).get('/probe/fail-with-value').expect(500);
-
-    expect(JSON.parse(logs[0]!).err).toMatchObject({
-      type: 'CastError',
-      message: 'Campo inválido: systolic.',
-    });
-    expect(logs.join('')).not.toContain('valor-secreto');
   });
 
   it('num erro de quem chamou, grava só a linha da requisição', async () => {

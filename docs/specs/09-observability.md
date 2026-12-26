@@ -1,10 +1,10 @@
 # Fase 9 — Observabilidade
 
-**Objetivo:** saber o que acontece na API publicada. Cada requisição deixa uma linha de log, e cada erro interno gera um alerta por e-mail, sem que dados pessoais ou de saúde saiam da API.
+**Objetivo:** saber o que acontece na API publicada. Cada requisição deixa uma linha de log, e cada erro interno gera um alerta por e-mail, sem registrar o conteúdo das requisições.
 
 **Branch:** `feat/observability`. Os lembretes passam a ser a fase 10.
 
-**Abordagem:** o Pino escreve os logs em JSON na saída do processo, que o Render já coleta. O Sentry recebe só os erros internos. Os dois recebem o erro depois de uma limpeza única, feita no código da API.
+**Abordagem:** o Pino escreve os logs em JSON na saída do processo, que o Render já coleta. O Sentry recebe só os erros internos. O que cada um registra é definido pelas opções deles, sem código próprio de limpeza.
 
 ## O que muda para quem usa a API
 
@@ -36,15 +36,14 @@ A mensagem resume a requisição, para a tela do Render ser lida de relance; os 
 
 As dezenas de linhas de inicialização do Nest (`Mapped {…}`) deixam de aparecer. Em desenvolvimento, o log sai colorido e legível; nos testes, não sai.
 
-## O que nunca sai da API
+## O que não é registrado
 
-Senha, token, e-mail, nome, valores de medição, corpo da requisição, cabeçalhos e texto da query string. Só entram os campos escolhidos: é uma lista do que pode, e não do que não pode.
+Corpo da requisição, cabeçalhos e texto da query string, e com eles senha, token, e-mail, nome e medições. Só entram os campos escolhidos: é uma lista do que pode, e não do que não pode.
 
 O id do usuário e os ids no caminho entram no log, porque sem eles não dá para investigar, e só dizem algo a quem tem acesso ao banco. O Sentry não os recebe, só o `requestId`.
 
 ## Decisões
 
-- **O erro é limpo antes de chegar ao log e ao Sentry.** A mensagem de um erro de validação do Mongoose traz o valor recusado, como a pressão medida. `toSafeError` troca a mensagem dos erros de banco pelos nomes dos campos ou pelo código e mantém tipo e pilha de chamadas.
 - **Sentry com a coleta desligada.** A versão 11 envia por padrão o corpo das requisições. No teste feito para este plano, a pressão registrada saiu para fora. Aqui, `dataCollection` fica toda desligada e só entram as integrações necessárias.
 - **Um lugar só para relatar erros:** `ErrorReporter`, usado pelo filtro de erros e pelo ouvinte dos avisos. Hoje, a falha de um aviso só aparece no log.
 - **`SENTRY_DSN` opcional:** sem ela, nada é enviado. É assim em desenvolvimento e nos testes.
@@ -52,7 +51,7 @@ O id do usuário e os ids no caminho entram no log, porque sem eles não dá par
 - **O id é sempre gerado pela API.** Aceitar um enviado por quem chama permitiria forjar ou repetir ids.
 - **`--enable-source-maps` na partida:** os erros apontam para a linha do `.ts`, e não do código compilado.
 
-**Limitações aceitas:** o Render guarda os logs por 7 dias no plano atual. Uma falha antes de a API terminar de subir aparece só no log do Render, não no Sentry.
+**Limitações aceitas:** a mensagem de um erro vai inteira para o log e o Sentry, e a de um erro do banco pode trazer o valor recusado. Os DTOs barram esses valores antes, então só um defeito no código levaria a isso; limpar cada mensagem não compensa a complexidade. O Render guarda os logs por 7 dias no plano atual. Uma falha antes de a API terminar de subir aparece só no log do Render, não no Sentry.
 
 **Fora desta fase:** métricas, gráficos e tracing.
 
@@ -61,10 +60,8 @@ O id do usuário e os ids no caminho entram no log, porque sem eles não dá par
 | Arquivo | Papel |
 | --- | --- |
 | `src/observability/logger-options.ts` | O que o Pino registra |
-| `src/observability/safe-error.ts` | `toSafeError` |
 | `src/observability/error-reporter.ts` | Relata o erro ao log e ao Sentry |
 | `src/observability/sentry.ts` | Configuração do Sentry |
-| `src/observability/crash.ts` | Relata o erro que derruba a API antes de encerrar |
 | `src/observability/observability.module.ts` | Módulo global com o `ErrorReporter` |
 | `src/main.ts`, `src/app.module.ts`, `src/env.ts` | Ligam as peças e a variável nova |
 | `src/errors/error.filter.ts`, `src/notifications/notifications.listener.ts` | Passam a usar o `ErrorReporter` |
@@ -86,17 +83,16 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 - [x] Rodar e ver falhar. Implementar.
 - [x] As seis verificações. Commit: `feat: log de cada requisição`.
 
-## Tarefa 2: Erros sem dados sensíveis
+## Tarefa 2: Causa dos erros internos
 
-**Produz:** `toSafeError(error: unknown): Error`; `ErrorReporter.report(error: unknown): void`.
+**Produz:** `ErrorReporter.report(error: unknown): void`.
 
-- [x] Testes em `src/observability/safe-error.spec.ts`: validação e conversão do Mongoose, erro do MongoDB, erro comum (mensagem mantida), algo que não é `Error`. Nos de banco, o valor não aparece nem na mensagem nem na pilha.
 - [x] Testes em `test/logging.e2e-spec.ts`:
   1. um 500 gera a linha da causa e a da requisição, com o mesmo `req.id`, e a resposta continua genérica;
   2. um 4xx não gera linha de causa.
 - [x] Ajustar em `test/notifications.e2e-spec.ts` o teste de falha no aviso: o erro passa pelo `ErrorReporter`. Falha ao limpar os avisos também.
 - [x] Rodar e ver falhar. Implementar.
-- [x] As seis verificações. Commit: `feat: erros internos no log sem dados sensíveis`.
+- [x] As seis verificações.
 
 ## Tarefa 3: Sentry e publicação
 
@@ -105,9 +101,8 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 - [x] Testes em `test/sentry.e2e-spec.ts`, com o envio trocado por uma lista em memória:
   1. um 500 envia um evento com `requestId`, tipo e pilha;
   2. 4xx não envia;
-  3. ao registrar uma pressão que falha, o evento não traz senha, token, e-mail, nome, valores nem ids de usuário;
+  3. ao registrar uma pressão que falha, o evento não traz senha, token, e-mail, nome, medições nem ids de usuário;
   4. sem `SENTRY_DSN`, nada é enviado.
-- [x] Teste em `src/observability/crash.spec.ts`: um erro fora de requisição é relatado, enviado e só então a API encerra. Sem isso, o Node escreve a mensagem original no log.
 - [x] Rodar e ver falhar. Implementar.
 - [x] `render.yaml`, `.env.example`, README e `docs/DESIGN.md` (stack, módulos, regras e fases).
 - [x] As seis verificações. Commit: `feat: erros internos no Sentry`. PR e CI verde.
@@ -116,7 +111,7 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 
 ## Pontos de atenção
 
-1. Dado de saúde ou credencial no log ou no Sentry (as três tarefas).
+1. Conteúdo da requisição no log ou no Sentry (as três tarefas).
 2. Falha no log ou no Sentry derrubando a requisição (tarefas 2 e 3).
 3. Atualização do Sentry que ligue uma coleta nova: o teste 3 da tarefa 3 acusa.
 
@@ -124,5 +119,5 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 
 - No Render, cada requisição aparece em uma linha, com status e duração.
 - Um erro interno chega ao Sentry com o mesmo id que a pessoa recebeu na resposta.
-- Os testes provam que nenhum dado sensível sai.
+- Os testes provam que o conteúdo das requisições não sai.
 - O CI passa no PR.

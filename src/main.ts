@@ -4,8 +4,6 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { configureApp } from './configure-app.js';
 import type { Env } from './env.js';
-import { handleCrash } from './observability/crash.js';
-import { ErrorReporter } from './observability/error-reporter.js';
 import { initSentry } from './observability/sentry.js';
 
 async function bootstrap() {
@@ -15,9 +13,6 @@ async function bootstrap() {
 
   const sentryDsn = config.get('SENTRY_DSN', { infer: true });
   if (sentryDsn) initSentry(sentryDsn);
-
-  // Uma promessa rejeitada sem tratamento também chega aqui: é o padrão do Node.
-  process.on('uncaughtException', (error) => void handleCrash(error, app.get(ErrorReporter)));
 
   configureApp(app, config.get('TRUST_PROXY_HOPS', { infer: true }));
 
