@@ -67,12 +67,13 @@ Uma pressão com os dois valores altos conta uma vez.
 
 ```
 src/lib/days.ts                      + addDays, today, resolvePeriod e withinDays; nextDay sai
+src/lib/period-query.dto.ts          PeriodQueryDto: from e to, também na linha do tempo
 src/lib/round.ts                     arredonda para uma casa
 src/records/records.module.ts        exporta o model de registros
 src/records/records.service.ts       usa o withinDays de lib
 src/reports/reports.controller.ts
 src/reports/reports.service.ts       as três agregações
-src/reports/dto/report-query.dto.ts  PeriodQueryDto e WeeklyAveragesQueryDto
+src/reports/dto/report-query.dto.ts  WeeklyAveragesQueryDto
 src/reports/dto/report.dto.ts        formatos das respostas
 src/reports/reports.module.ts
 ```
@@ -90,8 +91,8 @@ src/reports/reports.module.ts
 - `round(value: number): number`
 - `ReportsService.adherence(patientId: string, query: PeriodQueryDto): Promise<AdherenceDto>`
 
-- [ ] Testes unitários: `addDays` soma e subtrai virando mês e ano; `today` às `02:30Z` é ontem em São Paulo e hoje em Tóquio; `resolvePeriod` cobre cada linha da tabela, aceita 366 dias e recusa 367; `round` leva 95.25 a 95.3.
-- [ ] Testes em `test/reports.e2e-spec.ts`:
+- [x] Testes unitários: `addDays` soma e subtrai virando mês e ano; `today` às `02:30Z` é ontem em São Paulo e hoje em Tóquio; `resolvePeriod` cobre cada linha da tabela, aceita 366 dias e recusa 367; `round` leva 95.25 a 95.3.
+- [x] Testes em `test/reports.e2e-spec.ts`:
   1. três doses tomadas e uma pulada dão 75; uma de três dá 33.3;
   2. sem doses, responde zeros e `percentage: null`;
   3. outros tipos de registro e doses de outro paciente não entram;
@@ -99,9 +100,9 @@ src/reports/reports.module.ts
   5. o período segue o fuso do paciente também quando o cuidador, em outro fuso, consulta;
   6. período longo, invertido, com dia inválido ou repetido responde 400;
   7. cuidador com vínculo aceito lê; sem vínculo, ou depois de revogado, 404; sem token, 401.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. O `aggregate` não converte o id como o `find` faz: `patientId` precisa virar `Types.ObjectId`, ou o resultado vem vazio sem erro.
-- [ ] Commit: `feat: relatório de adesão`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. O `aggregate` não converte o id como o `find` faz: `patientId` precisa virar `Types.ObjectId`, ou o resultado vem vazio sem erro.
+- [x] Commit: `feat: relatório de adesão`.
 
 ## Tarefa 2: dias fora das metas
 

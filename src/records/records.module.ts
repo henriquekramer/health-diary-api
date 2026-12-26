@@ -41,5 +41,7 @@ import { RecordsService } from './records.service.js';
   ],
   controllers: [RecordsController],
   providers: [RecordsService],
+  // Libera o model de registros, usado nos relatórios.
+  exports: [MongooseModule],
 })
 export class RecordsModule {}
