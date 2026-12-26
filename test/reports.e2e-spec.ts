@@ -8,6 +8,7 @@ import { createUser } from './create-user.js';
 import { resetDatabase } from './reset-database.js';
 
 const patientNotFound = { error: { code: 'NOT_FOUND', message: 'Paciente não encontrado.' } };
+const NOON = '2026-01-10T12:00:00Z';
 const january = { from: '2026-01-01', to: '2026-01-31' };
 
 describe('Relatórios (e2e)', () => {
@@ -35,8 +36,16 @@ describe('Relatórios (e2e)', () => {
       .expect(201);
   }
 
-  function createDose(status: string, occurredAt = '2026-01-10T12:00:00Z', owner = ana) {
+  function createDose(status: string, occurredAt = NOON, owner = ana) {
     return create('dose', { occurredAt, medicationName: 'Losartana', status }, owner);
+  }
+
+  function createPressure(systolic: number, diastolic: number, occurredAt = NOON) {
+    return create('blood-pressure', { occurredAt, systolic, diastolic });
+  }
+
+  function createGlucose(value: number, fasting: boolean, occurredAt = NOON) {
+    return create('glucose', { occurredAt, value, fasting });
   }
 
   function report(name: string, query: object = {}, reader = ana) {
@@ -89,10 +98,106 @@ describe('Relatórios (e2e)', () => {
       const bruno = await createUser(app);
       await createDose('taken');
       await createDose('skipped', undefined, bruno);
-      await create('weight', { occurredAt: '2026-01-10T12:00:00Z', value: 70 });
+      await create('weight', { occurredAt: NOON, value: 70 });
 
       const res = await report('adherence', january).expect(200);
       expect(res.body).toMatchObject({ taken: 1, skipped: 0 });
+    });
+  });
+
+  describe('GET /patients/:patientId/reports/out-of-range', () => {
+    // Metas padrão: 140/90, glicemia de 70 a 130 em jejum e até 180 fora dele.
+    it.each([
+      [139, 89, 0],
+      [140, 89, 1],
+      [139, 90, 1],
+      // Os dois valores altos são uma medição só.
+      [150, 95, 1],
+    ])('pressão %d/%d conta %d vez(es)', async (systolic, diastolic, count) => {
+      await createPressure(systolic, diastolic);
+
+      const days = count ? [{ day: '2026-01-10', bloodPressure: count, glucose: 0 }] : [];
+      await report('out-of-range', january)
+        .expect(200)
+        .expect({ ...january, days });
+    });
+
+    it.each([
+      [70, true, 0],
+      [69, true, 1],
+      [130, true, 0],
+      [131, true, 1],
+      [70, false, 0],
+      [69, false, 1],
+      [180, false, 0],
+      [181, false, 1],
+    ])('glicemia %d com jejum=%s conta %d vez(es)', async (value, fasting, count) => {
+      await createGlucose(value, fasting);
+
+      const days = count ? [{ day: '2026-01-10', bloodPressure: 0, glucose: count }] : [];
+      await report('out-of-range', january)
+        .expect(200)
+        .expect({ ...january, days });
+    });
+
+    it('junta os tipos por dia, do mais antigo ao mais recente', async () => {
+      await createGlucose(200, true, '2026-01-12T12:00:00Z');
+      await createPressure(150, 80);
+      await createPressure(160, 80);
+      await createPressure(120, 80);
+      await createGlucose(60, false);
+      await createGlucose(100, true, '2026-01-11T12:00:00Z');
+
+      const res = await report('out-of-range', january).expect(200);
+      expect(res.body.days).toEqual([
+        { day: '2026-01-10', bloodPressure: 2, glucose: 1 },
+        { day: '2026-01-12', bloodPressure: 0, glucose: 1 },
+      ]);
+    });
+
+    it('ignora peso, sintoma, dose e outro paciente', async () => {
+      const bruno = await createUser(app);
+      await create('weight', { occurredAt: NOON, value: 200 });
+      await create('symptom', { occurredAt: NOON, description: 'Tontura', intensity: 10 });
+      await createDose('skipped');
+      await create('glucose', { occurredAt: NOON, value: 300, fasting: true }, bruno);
+
+      const res = await report('out-of-range', january).expect(200);
+      expect(res.body.days).toEqual([]);
+    });
+
+    it('usa as metas atuais, também para registros antigos', async () => {
+      await createPressure(135, 80);
+      await createGlucose(75, true);
+      expect((await report('out-of-range', january)).body.days).toEqual([]);
+
+      await request(app.getHttpServer())
+        .patch('/users/me')
+        .set('Authorization', `Bearer ${ana.token}`)
+        .send({ targets: { highSystolic: 130, lowGlucose: 80 } })
+        .expect(200);
+
+      const res = await report('out-of-range', january).expect(200);
+      expect(res.body.days).toEqual([{ day: '2026-01-10', bloodPressure: 1, glucose: 1 }]);
+    });
+
+    it('põe o registro perto da meia-noite no dia do fuso do paciente', async () => {
+      await createPressure(150, 80, '2026-01-10T02:59:59Z');
+      await createPressure(150, 80, '2026-01-10T03:00:00Z');
+
+      const res = await report('out-of-range', january).expect(200);
+      expect(res.body.days.map(({ day }: { day: string }) => day)).toEqual([
+        '2026-01-09',
+        '2026-01-10',
+      ]);
+    });
+
+    it('respeita o período', async () => {
+      await createPressure(150, 80, '2026-01-10T12:00:00Z');
+      await createPressure(150, 80, '2026-01-20T12:00:00Z');
+
+      const res = await report('out-of-range', { from: '2026-01-15', to: '2026-01-31' });
+      expect(res.body.days).toEqual([{ day: '2026-01-20', bloodPressure: 1, glucose: 0 }]);
     });
   });
 
@@ -154,7 +259,7 @@ describe('Relatórios (e2e)', () => {
     });
   });
 
-  describe.each(['adherence'])('acesso a %s', (name) => {
+  describe.each(['adherence', 'out-of-range'])('acesso a %s', (name) => {
     it('abre para o cuidador só enquanto o vínculo está aceito', async () => {
       const { carla, linkId } = await linkCaregiver();
       await report(name, january, carla).expect(200);

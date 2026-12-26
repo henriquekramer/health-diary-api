@@ -109,7 +109,7 @@ src/reports/reports.module.ts
 **Consome:** `resolvePeriod`, `withinDays`; `targets` do paciente.
 **Produz:** `ReportsService.outOfRange(patientId: string, query: PeriodQueryDto): Promise<OutOfRangeDto>`
 
-- [ ] Testes em `test/reports.e2e-spec.ts`:
+- [x] Testes em `test/reports.e2e-spec.ts`:
   1. cada limite da tabela, no valor exato e no vizinho, em jejum e fora dele;
   2. pressão com os dois valores altos conta uma vez;
   3. dois tipos no mesmo dia aparecem no mesmo item, e o tipo sem ocorrência vem com 0;
@@ -117,9 +117,9 @@ src/reports/reports.module.ts
   5. mudar uma meta no perfil muda o resultado de registros antigos;
   6. registro perto da meia-noite cai no dia certo no fuso do paciente;
   7. dias do mais antigo ao mais recente; sem ocorrências, `days: []`.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. As metas entram no filtro, antes de agrupar.
-- [ ] Commit: `feat: relatório de dias fora das metas`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. As metas entram no filtro, antes de agrupar.
+- [x] Commit: `feat: relatório de dias fora das metas`.
 
 ## Tarefa 3: médias por semana
 

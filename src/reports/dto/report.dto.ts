@@ -14,3 +14,17 @@ export class AdherenceDto extends ReportPeriodDto {
   @ApiProperty({ type: Number, nullable: true })
   percentage: number | null;
 }
+
+/** Quantas medições de cada tipo ficaram fora da meta no dia. */
+export class OutOfRangeDayDto {
+  @ApiProperty({ format: 'date' })
+  day: string;
+
+  bloodPressure: number;
+  glucose: number;
+}
+
+export class OutOfRangeDto extends ReportPeriodDto {
+  /** Só os dias com alguma medição fora da meta, do mais antigo ao mais recente. */
+  days: OutOfRangeDayDto[];
+}
