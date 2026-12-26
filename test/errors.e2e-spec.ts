@@ -30,7 +30,6 @@ describe('Formato de erro (e2e)', () => {
 
   beforeAll(async () => {
     app = await createTestApp({ controllers: [ProbeController] });
-    app.useLogger(false);
   });
 
   afterAll(async () => {

@@ -31,6 +31,19 @@ describe('envSchema', () => {
     expect(accepts({ TRUST_PROXY_HOPS })).toBe(false);
   });
 
+  it.each([undefined, ''])('aceita SENTRY_DSN=%j como desligada', (SENTRY_DSN) => {
+    expect(envSchema.parse({ ...required, SENTRY_DSN }).SENTRY_DSN).toBeUndefined();
+  });
+
+  it('aceita SENTRY_DSN com um endereço', () => {
+    const SENTRY_DSN = 'https://chave@o1.ingest.us.sentry.io/1';
+    expect(envSchema.parse({ ...required, SENTRY_DSN }).SENTRY_DSN).toBe(SENTRY_DSN);
+  });
+
+  it.each(['abc', 'mongodb://localhost/app'])('recusa SENTRY_DSN=%j', (SENTRY_DSN) => {
+    expect(accepts({ SENTRY_DSN })).toBe(false);
+  });
+
   it('recusa NODE_ENV desconhecido', () => {
     expect(accepts({ NODE_ENV: 'prod' })).toBe(false);
   });
