@@ -46,7 +46,7 @@ src/care-links      convite e vínculo entre paciente e cuidador; guard de acess
 src/records         registros e linha do tempo; emite eventos ao criar e apagar
 src/reports         relatórios por agregação
 src/notifications   avisos de valores fora das metas, a partir dos eventos
-src/observability   log das requisições e envio de erros ao Sentry
+src/observability   log das requisições e envio de erros e tempos ao Sentry
 ```
 
 ## Dados
@@ -110,7 +110,7 @@ Os três relatórios também aceitam `from` e `to`. Uma rota de criação por ti
 10. **Senha:** só como hash; nenhuma resposta a expõe. Login com e-mail inexistente ou senha errada responde igual. Cadastro com e-mail já usado responde 409.
 11. **Tentativas:** login e cadastro aceitam 10 requisições por IP a cada 15 minutos, contadas em separado e incluindo as que dão certo. Além disso, 429.
 12. **Avisos:** criar pressão ou glicemia fora das metas do momento avisa o paciente e os cuidadores com vínculo aceito. O cuidador só vê os avisos de quem ele acompanha agora. A leitura é de cada pessoa e guarda a primeira data. Apagar o registro apaga os avisos dele. Uma falha no aviso não impede o registro.
-13. **Logs e erros:** toda resposta traz o `X-Request-Id`, gerado pela API e presente no log e no Sentry. Só erros internos vão ao Sentry. O corpo, os cabeçalhos e a query string não vão para nenhum dos dois; no log entram os ids, que só dizem algo a quem acessa o banco.
+13. **Logs e erros:** toda resposta traz o `X-Request-Id`, gerado pela API e presente no log e no Sentry. Vão ao Sentry só os erros internos e os tempos das rotas e das operações no banco, sem ids nem valores. O corpo, os cabeçalhos e a query string não vão para nenhum dos dois; no log entram os ids, que só dizem algo a quem acessa o banco.
 
 **Limitações aceitas**, que um produto real precisaria resolver:
 
@@ -141,7 +141,7 @@ Uma branch e um PR por fase. Cada feature começa com uma spec curta em `docs/sp
 | 6. Relatórios | Os três relatórios | Aggregation pipeline |
 | 7. Seed e deploy | Dados fictícios só em desenvolvimento (recusa rodar em produção), Render e Atlas, README | Build e produção |
 | 8. Extra: alertas | Avisos de valor fora da meta | Eventos, desacoplamento |
-| 9. Observabilidade | Log por requisição e erros no Sentry | Logger do Nest, módulo global |
+| 9. Observabilidade | Log por requisição, erros e tempos no Sentry | Logger do Nest, módulo global |
 | 10. Extra: lembretes | Remédios e avisos por horário | Tarefas agendadas |
 
 ## Fica a critério de quem implementa

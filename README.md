@@ -31,14 +31,14 @@ npm run start:dev             # http://localhost:3000/docs
 
 Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
-| Variável           | Obrigatória | Padrão        | Descrição                                                                                             |
-| ------------------ | ----------- | ------------- | ----------------------------------------------------------------------------------------------------- |
-| `MONGO_URL`        | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                          |
-| `JWT_SECRET`       | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32`           |
-| `NODE_ENV`         | não         | `development` | `development`, `test` ou `production`                                                                 |
-| `PORT`             | não         | `3000`        | Porta HTTP                                                                                            |
-| `TRUST_PROXY_HOPS` | não         | `0`           | Quantos proxies há na frente da API, de 0 a 10. Define de onde vem o IP usado no limite de tentativas |
-| `SENTRY_DSN`       | não         | —             | Endereço do projeto no Sentry, para receber os erros internos. Sem ela, eles ficam só no log          |
+| Variável           | Obrigatória | Padrão        | Descrição                                                                                                                               |
+| ------------------ | ----------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `MONGO_URL`        | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                                                            |
+| `JWT_SECRET`       | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32`                                             |
+| `NODE_ENV`         | não         | `development` | `development`, `test` ou `production`                                                                                                   |
+| `PORT`             | não         | `3000`        | Porta HTTP                                                                                                                              |
+| `TRUST_PROXY_HOPS` | não         | `0`           | Quantos proxies há na frente da API, de 0 a 10. Define de onde vem o IP usado no limite de tentativas                                   |
+| `SENTRY_DSN`       | não         | —             | Endereço do projeto no Sentry, para receber os erros internos e os tempos das rotas. Vale só como variável de ambiente, e não no `.env` |
 
 ### Scripts
 
@@ -154,6 +154,8 @@ Erros seguem sempre o mesmo formato, e `details` só aparece em erros de valida�
 Cada requisição, menos o health check, gera uma linha de log com método, caminho, status, duração e, quando há login, o id do usuário. Em produção ela sai em JSON; em desenvolvimento, em texto colorido.
 
 Toda resposta traz o cabeçalho `X-Request-Id`. Um erro interno responde 500 com mensagem genérica, e a causa vai para o log e, se configurado, para o Sentry, com o mesmo id. O corpo das requisições, os cabeçalhos e a query string não vão para nenhum dos dois. A mensagem original do erro vai.
+
+O Sentry também recebe quanto tempo levaram cada rota e cada operação no banco. As consultas vão só com o formato, com `?` no lugar dos valores, e os caminhos, com `:patientId` no lugar do id.
 
 ## Estrutura
 

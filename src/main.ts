@@ -4,15 +4,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { configureApp } from './configure-app.js';
 import type { Env } from './env.js';
-import { initSentry } from './observability/sentry.js';
 
 async function bootstrap() {
   // Guarda as mensagens da partida até o Pino assumir, para nenhuma sair em outro formato.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   const config = app.get<ConfigService<Env, true>>(ConfigService);
-
-  const sentryDsn = config.get('SENTRY_DSN', { infer: true });
-  if (sentryDsn) initSentry(sentryDsn);
 
   configureApp(app, config.get('TRUST_PROXY_HOPS', { infer: true }));
 
