@@ -123,7 +123,7 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
 - [x] Rodar e ver falhar. Implementar.
 - [x] README e `docs/DESIGN.md`: rotas, módulo, coleção e regra.
 - [x] As seis verificações. Commit: `feat: marcar avisos como lidos`. PR e CI verde.
-- [ ] Depois do merge e do deploy automático, conferir um aviso na URL pública.
+- [x] Depois do merge e do deploy automático, conferir um aviso na URL pública.
 
 ## Pontos de atenção
 
