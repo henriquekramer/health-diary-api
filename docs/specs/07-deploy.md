@@ -46,7 +46,7 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 | --- | --- |
 | `src/configure-app.ts` | O que `main.ts` e os testes aplicam igual: proxy e documentação |
 | `src/env.ts`, `.env.example` | `TRUST_PROXY_HOPS`, inteiro de 0 a 10 |
-| `src/app.module.ts`, `src/auth/auth.controller.ts` | `ThrottlerModule` e `ThrottlerGuard` |
+| `src/auth/auth.module.ts`, `src/auth/auth.controller.ts` | `ThrottlerModule` e `ThrottlerGuard` |
 | `src/seed.ts` | Entrada do script: confere o ambiente, roda e encerra |
 | `src/seed/assert-local-database.ts` | A recusa |
 | `src/seed/seeder.ts` | Os dados |
@@ -56,17 +56,17 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 ## Tarefa 1: Limite de tentativas
 
-- [ ] Testes em `test/rate-limit.e2e-spec.ts`:
+- [x] Testes em `test/rate-limit.e2e-spec.ts`:
   1. a 11ª tentativa de login responde 429 no formato de erro da API, com `Retry-After`, mesmo com a senha certa;
   2. o cadastro tem contagem própria: continua respondendo com o login bloqueado;
   3. corpo inválido também conta;
   4. `/health` e `/users/me` não têm limite;
   5. com `TRUST_PROXY_HOPS=1`, IPs diferentes têm contagens separadas, e um valor forjado no começo do `X-Forwarded-For` não escapa do limite;
   6. com `0`, o cabeçalho é ignorado.
-- [ ] Teste em `src/env.spec.ts`: padrão 0; negativo, fracionado e texto são recusados.
-- [ ] `createTestApp` usa um limite alto por padrão, porque os outros testes criam muitas contas do mesmo IP.
-- [ ] Implementar. Documentar o 429 no Swagger das duas rotas. Regra nova no `docs/DESIGN.md`.
-- [ ] As seis verificações. Commit: `feat: limite de tentativas de login e cadastro`.
+- [x] Teste em `src/env.spec.ts`: padrão 0; negativo, fracionado e texto são recusados.
+- [x] `createTestApp` usa um limite alto por padrão, porque os outros testes criam muitas contas do mesmo IP.
+- [x] Implementar. Documentar o 429 no Swagger das duas rotas. Regra nova no `docs/DESIGN.md`.
+- [x] As seis verificações. Commit: `feat: limite de tentativas de login e cadastro`.
 
 ## Tarefa 2: Seed
 

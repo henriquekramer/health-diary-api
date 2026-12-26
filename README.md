@@ -24,12 +24,13 @@ npm run start:dev             # http://localhost:3000/docs
 
 Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 
-| Variável     | Obrigatória | Padrão        | Descrição                                                                                   |
-| ------------ | ----------- | ------------- | ------------------------------------------------------------------------------------------- |
-| `MONGO_URL`  | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                |
-| `JWT_SECRET` | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32` |
-| `NODE_ENV`   | não         | `development` | `development`, `test` ou `production`                                                       |
-| `PORT`       | não         | `3000`        | Porta HTTP                                                                                  |
+| Variável           | Obrigatória | Padrão        | Descrição                                                                                             |
+| ------------------ | ----------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `MONGO_URL`        | sim         | —             | Connection string do MongoDB, terminando com o nome do banco                                          |
+| `JWT_SECRET`       | sim         | —             | Segredo que assina os tokens, com pelo menos 32 caracteres. Gere com `openssl rand -hex 32`           |
+| `NODE_ENV`         | não         | `development` | `development`, `test` ou `production`                                                                 |
+| `PORT`             | não         | `3000`        | Porta HTTP                                                                                            |
+| `TRUST_PROXY_HOPS` | não         | `0`           | Quantos proxies há na frente da API, de 0 a 10. Define de onde vem o IP usado no limite de tentativas |
 
 ### Scripts
 
@@ -98,6 +99,8 @@ A linha do tempo responde `{ records, page, limit, total }` e aceita, todos opci
 
 Os relatórios também aceitam `from` e `to`, com no máximo 366 dias. Sem eles, usam os últimos 30 dias; a resposta sempre informa o período usado. As metas são as atuais do perfil do paciente, e seus valores padrão são só ilustrativos. As semanas começam na segunda-feira.
 
+Login e cadastro aceitam 10 requisições por IP a cada 15 minutos, contadas em separado. Depois disso, respondem 429, com o tempo de espera em segundos no cabeçalho `Retry-After`.
+
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 
 ```json
@@ -116,6 +119,7 @@ Erros seguem sempre o mesmo formato, e `details` só aparece em erros de valida�
 src/
 ├── main.ts          # sobe o servidor
 ├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
+├── configure-app.ts # proxy e documentação, iguais na API e nos testes
 ├── env.ts           # variáveis de ambiente
 ├── docs.ts          # Swagger
 ├── auth/            # cadastro, login e guards de token e de papel
