@@ -12,7 +12,12 @@ import type {
   CreateWeightDto,
 } from './dto/create-record.dto.js';
 import type { ListRecordsQueryDto } from './dto/list-records.dto.js';
-import { RECORD_CREATED, type RecordCreatedEvent } from './record.events.js';
+import {
+  RECORD_CREATED,
+  RECORD_REMOVED,
+  type RecordCreatedEvent,
+  type RecordRemovedEvent,
+} from './record.events.js';
 import { type AnyRecord, HealthRecord, type RecordDocument } from './record.schema.js';
 
 export type NewRecord =
@@ -74,5 +79,8 @@ export class RecordsService {
   async remove(patientId: string, id: string): Promise<void> {
     const { deletedCount } = await this.recordModel.deleteOne({ _id: id, patientId });
     if (deletedCount === 0) throw new NotFoundException('Registro não encontrado.');
+
+    const event: RecordRemovedEvent = { recordId: id };
+    await this.events.emitAsync(RECORD_REMOVED, event);
   }
 }

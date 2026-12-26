@@ -67,6 +67,15 @@ describe('Avisos (e2e)', () => {
     return id;
   }
 
+  /** O aviso mais recente que a pessoa vê. */
+  async function latest(reader: LoginResponseDto) {
+    return (await list({}, reader).expect(200)).body.notifications[0];
+  }
+
+  function markAsRead(id: string, reader = ana) {
+    return post(`/notifications/${id}/read`, reader);
+  }
+
   /** Os registros dos avisos que a pessoa vê, conferindo que o `total` acompanha. */
   async function recordsSeenBy(reader: LoginResponseDto): Promise<string[]> {
     const { body } = await list({}, reader).expect(200);
@@ -214,6 +223,78 @@ describe('Avisos (e2e)', () => {
     });
   });
 
+  describe('POST /notifications/:id/read', () => {
+    let carla: LoginResponseDto;
+    let linkId: string;
+
+    beforeEach(async () => {
+      carla = await createUser(app, { role: 'caregiver' });
+      linkId = await link(carla);
+      await create('blood-pressure', HIGH);
+    });
+
+    it('marca como lido e, ao repetir, mantém a data da primeira leitura', async () => {
+      const unread = await latest(ana);
+
+      const { body: read } = await markAsRead(unread.id).expect(200);
+      expect(read).toEqual({ ...unread, readAt: expect.any(String) });
+      expect(Date.now() - Date.parse(read.readAt)).toBeLessThan(5000);
+
+      await markAsRead(unread.id).expect(200).expect(read);
+      expect(await latest(ana)).toEqual(read);
+    });
+
+    it('vale só para quem leu', async () => {
+      await markAsRead((await latest(ana)).id).expect(200);
+      expect((await latest(carla)).readAt).toBeNull();
+
+      await markAsRead((await latest(carla)).id, carla).expect(200);
+      expect((await latest(carla)).readAt).not.toBeNull();
+    });
+
+    it('responde 404 para aviso de outra pessoa ou inexistente', async () => {
+      const notFound = { error: { code: 'NOT_FOUND', message: 'Aviso não encontrado.' } };
+
+      await markAsRead((await latest(carla)).id, ana)
+        .expect(404)
+        .expect(notFound);
+      await markAsRead((await latest(ana)).id, carla)
+        .expect(404)
+        .expect(notFound);
+      await markAsRead('0'.repeat(24)).expect(404).expect(notFound);
+      expect((await latest(carla)).readAt).toBeNull();
+    });
+
+    it('responde 404 ao cuidador depois de revogado o vínculo', async () => {
+      const { id } = await latest(carla);
+      await post(`/care-links/${linkId}/revoke`, ana).expect(200);
+
+      await markAsRead(id, carla).expect(404);
+    });
+
+    it('recusa id malformado e exige token', async () => {
+      await markAsRead('abc').expect(400);
+      await request(app.getHttpServer())
+        .post(`/notifications/${'0'.repeat(24)}/read`)
+        .expect(401);
+    });
+  });
+
+  it('ao apagar o registro, apaga os avisos dele para todos, e só os dele', async () => {
+    const carla = await createUser(app, { role: 'caregiver' });
+    await link(carla);
+    const kept = await create('blood-pressure', HIGH);
+    const removed = await create('glucose', { value: 60, fasting: true });
+
+    await request(app.getHttpServer())
+      .delete(`/patients/${ana.user.id}/records/${removed}`)
+      .set('Authorization', `Bearer ${ana.token}`)
+      .expect(204);
+
+    expect(await recordsSeenBy(ana)).toEqual([kept]);
+    expect(await recordsSeenBy(carla)).toEqual([kept]);
+  });
+
   describe('GET /notifications', () => {
     it('mostra só os do próprio paciente, do mais recente ao mais antigo, em páginas', async () => {
       const bruno = await createUser(app);
@@ -233,6 +314,22 @@ describe('Avisos (e2e)', () => {
       }
     });
 
+    it('filtra lidos e não lidos, e o total acompanha', async () => {
+      const read = await create('blood-pressure', HIGH);
+      await markAsRead((await latest(ana)).id).expect(200);
+      const unread = await create('blood-pressure', HIGH);
+
+      for (const [status, recordId] of [
+        ['read', read],
+        ['unread', unread],
+      ]) {
+        const { body } = await list({ status }).expect(200);
+        expect(body.total).toBe(1);
+        expect(body.notifications).toMatchObject([{ recordId }]);
+      }
+      expect(await recordsSeenBy(ana)).toEqual([unread, read]);
+    });
+
     it('exige token', () => request(app.getHttpServer()).get('/notifications').expect(401));
 
     it.each([
@@ -240,6 +337,8 @@ describe('Avisos (e2e)', () => {
       ['page', { page: 'abc' }],
       ['limit', { limit: 101 }],
       ['limit', { limit: [1, 2] }],
+      ['status', { status: 'lido' }],
+      ['status', { status: ['read', 'unread'] }],
     ])('recusa %s inválido: %j', async (path, query) => {
       const res = await list(query).expect(400);
       expect(res.body.error.details[0].path).toBe(path);

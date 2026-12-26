@@ -113,16 +113,16 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
 
 **Produz:** `RECORD_REMOVED = 'record.removed'`; `NotificationsService.markAsRead(user: AuthUser, id: string)` e `removeByRecord(recordId: string)`.
 
-- [ ] Testes em `test/notifications.e2e-spec.ts`:
+- [x] Testes em `test/notifications.e2e-spec.ts`:
   1. marcar como lido preenche `readAt`; repetir mantém a primeira data;
   2. ler não afeta o aviso das outras pessoas;
   3. `status` filtra lidos e não lidos, e `total` acompanha; valor desconhecido ou repetido, 400;
   4. aviso de outra pessoa, inexistente ou de vínculo revogado, 404; id malformado, 400;
   5. apagar o registro apaga os avisos de todos, e só os dele.
-- [ ] Teste em `test/seed.e2e-spec.ts`: Ana e Carla têm avisos, e rodar de novo mantém a quantidade.
-- [ ] Rodar e ver falhar. Implementar.
-- [ ] README e `docs/DESIGN.md`: rotas, módulo, coleção e regra.
-- [ ] As seis verificações. Commit: `feat: marcar avisos como lidos`. PR e CI verde.
+- [x] Teste em `test/seed.e2e-spec.ts`: Ana e Carla têm avisos, e rodar de novo mantém a quantidade.
+- [x] Rodar e ver falhar. Implementar.
+- [x] README e `docs/DESIGN.md`: rotas, módulo, coleção e regra.
+- [x] As seis verificações. Commit: `feat: marcar avisos como lidos`. PR e CI verde.
 - [ ] Depois do merge e do deploy automático, conferir um aviso na URL pública.
 
 ## Pontos de atenção

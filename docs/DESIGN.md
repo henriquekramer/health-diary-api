@@ -40,11 +40,12 @@ Node 24 · TypeScript · NestJS 12 (projeto ESM) · MongoDB 8 · Mongoose via `@
 ## Módulos
 
 ```
-src/auth         cadastro, login, guard de JWT
-src/users        perfil, fuso e metas
-src/care-links   convite e vínculo entre paciente e cuidador; guard de acesso
-src/records      registros e linha do tempo
-src/reports      relatórios por agregação
+src/auth            cadastro, login, guard de JWT
+src/users           perfil, fuso e metas
+src/care-links      convite e vínculo entre paciente e cuidador; guard de acesso
+src/records         registros e linha do tempo; emite eventos ao criar e apagar
+src/reports         relatórios por agregação
+src/notifications   avisos de valores fora das metas, a partir dos eventos
 ```
 
 ## Dados
@@ -64,6 +65,8 @@ src/reports      relatórios por agregação
 | `dose` | `medicationName`, `status` (`taken` ou `skipped`) |
 
 Índice em `(patientId, occurredAt, _id)`, na ordem da linha do tempo.
+
+**`notifications`**: `userId` (quem recebe), `patientId`, `recordId`, `recordType`, `createdAt`, `readAt` (ausente até ser lido). Um documento por pessoa avisada, sem copiar o valor medido. Índices em `(userId, _id)` e `recordId`.
 
 **Embutir ou referenciar:** `targets` fica dentro do usuário porque é pequeno e sempre lido com ele. Registros ficam em coleção própria porque crescem sem limite.
 
@@ -86,6 +89,8 @@ src/reports      relatórios por agregação
 | `GET /patients/:patientId/reports/weekly-averages` | paciente ou cuidador | Média por semana do `type` pedido: `glucose`, `blood-pressure` ou `weight` |
 | `GET /patients/:patientId/reports/out-of-range` | paciente ou cuidador | Dias com pressão ou glicemia fora das metas, com a contagem de medições de cada tipo |
 | `GET /patients/:patientId/reports/adherence` | paciente ou cuidador | Doses tomadas, puladas e percentual, somando todos os remédios |
+| `GET /notifications` | logado | Os próprios avisos: `status`, `page`, `limit` |
+| `POST /notifications/:id/read` | quem recebeu o aviso | Marca como lido |
 | `GET /health`, `GET /docs` | público | Saúde da API; Swagger |
 
 Os três relatórios também aceitam `from` e `to`. Uma rota de criação por tipo mantém cada DTO simples e o Swagger claro. A coleção continua única.
@@ -103,17 +108,19 @@ Os três relatórios também aceitam `from` e `to`. Uma rota de criação por ti
 9. **Erros:** formato único `{ error: { code, message, details } }`, igual ao do projeto anterior.
 10. **Senha:** só como hash; nenhuma resposta a expõe. Login com e-mail inexistente ou senha errada responde igual. Cadastro com e-mail já usado responde 409.
 11. **Tentativas:** login e cadastro aceitam 10 requisições por IP a cada 15 minutos, contadas em separado e incluindo as que dão certo. Além disso, 429.
+12. **Avisos:** criar pressão ou glicemia fora das metas do momento avisa o paciente e os cuidadores com vínculo aceito. O cuidador só vê os avisos de quem ele acompanha agora. A leitura é de cada pessoa e guarda a primeira data. Apagar o registro apaga os avisos dele. Uma falha no aviso não impede o registro.
 
 **Limitações aceitas**, que um produto real precisaria resolver:
 
 - Sem verificação de e-mail, alguém poderia se cadastrar com o e-mail de um convidado.
 - O 409 no cadastro revela que o e-mail já tem conta.
 - O limite de tentativas é por IP e fica na memória: quem usa a mesma rede divide o limite, ele zera quando a API reinicia, e não detém um ataque vindo de muitos IPs.
+- Se a API cair entre gravar o registro e gravar o aviso, o aviso se perde.
+- Se a limpeza falhar depois de apagar um registro, os avisos dele continuam na lista, apontando para um registro que não existe mais.
 - Uma conta tem um papel só. Quem já é paciente precisa de outro e-mail para ser cuidador, e um convite ao e-mail de um paciente fica pendente.
 
 ## Extras
 
-- **Alertas:** criar um registro emite um evento interno. Se o valor estiver fora das metas, o módulo `notifications` grava um aviso para o paciente e os cuidadores com vínculo aceito. O aviso aponta para o registro, sem copiar o valor. Se o vínculo for revogado, o cuidador deixa de ver os avisos daquele paciente. Rotas para listar e marcar como lido.
 - **Lembretes:** o paciente cadastra remédios com horários, e uma tarefa agendada grava o aviso na hora certa, sem duplicar. No plano grátis do Render o serviço hiberna, então lembretes não disparam enquanto ele dorme.
 
 ## Fases

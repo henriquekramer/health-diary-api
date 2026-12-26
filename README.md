@@ -111,6 +111,8 @@ As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <
 | GET    | `/patients/:patientId/reports/adherence` 🔒       | Doses tomadas, puladas e percentual                                                     |
 | GET    | `/patients/:patientId/reports/out-of-range` 🔒    | Dias com pressão ou glicemia fora das metas                                             |
 | GET    | `/patients/:patientId/reports/weekly-averages` 🔒 | Média por semana do `type` pedido: `weight`, `blood-pressure` ou `glucose`              |
+| GET    | `/notifications` 🔒                               | Avisos de pressão ou glicemia fora das metas, do mais recente ao mais antigo            |
+| POST   | `/notifications/:id/read` 🔒                      | Marca um aviso como lido                                                                |
 | GET    | `/health`                                         | Saúde da API                                                                            |
 | GET    | `/docs`                                           | Documentação interativa (Swagger)                                                       |
 | GET    | `/docs-json`                                      | Documento OpenAPI                                                                       |
@@ -128,6 +130,8 @@ A linha do tempo responde `{ records, page, limit, total }` e aceita, todos opci
 | `page`, `limit` | Página (padrão 1) e registros por página (padrão 20, máximo 100)        |
 
 Os relatórios também aceitam `from` e `to`, com no máximo 366 dias. Sem eles, usam os últimos 30 dias; a resposta sempre informa o período usado. As metas são as atuais do perfil do paciente, e seus valores padrão são só ilustrativos. As semanas começam na segunda-feira.
+
+Registrar uma pressão ou glicemia fora das metas avisa o paciente e os cuidadores com vínculo aceito. Cada pessoa tem o próprio aviso, que aponta para o registro sem mostrar o valor. Revogado o vínculo, o cuidador deixa de ver os avisos daquele paciente. A lista responde `{ notifications, page, limit, total }` e aceita `status` (`unread` ou `read`), `page` e `limit`.
 
 Login e cadastro aceitam 10 requisições por IP a cada 15 minutos, contadas em separado. Depois disso, respondem 429, com o tempo de espera em segundos no cabeçalho `Retry-After`.
 
@@ -158,6 +162,7 @@ src/
 ├── health/          # health check
 ├── lib/             # funções de apoio
 ├── seed.ts, seed/   # dados fictícios para o banco local
+├── notifications/   # avisos de valores fora das metas
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
 ├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas

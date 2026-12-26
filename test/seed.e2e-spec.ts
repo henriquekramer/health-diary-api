@@ -50,6 +50,9 @@ describe('Seed (e2e)', () => {
     expect(body.total).toBeGreaterThan(0);
 
     await get(`/patients/${bruno.user.id}/records`, carla).expect(404);
+    for (const reader of [ana, carla]) {
+      expect((await get('/notifications', reader).expect(200)).body.total).toBeGreaterThan(0);
+    }
     const links = await get('/care-links', carla).expect(200);
     expect(links.body.map((link: { status: string }) => link.status).sort()).toEqual([
       'accepted',

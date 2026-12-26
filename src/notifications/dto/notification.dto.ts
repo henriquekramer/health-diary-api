@@ -29,7 +29,7 @@ export class NotificationPageDto {
   page: number;
   limit: number;
 
-  /** Todos os avisos, não só os desta página. */
+  /** Todos os avisos que passam pelo filtro, não só os desta página. */
   total: number;
 }
 

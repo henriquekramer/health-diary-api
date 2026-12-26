@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthUser } from '../auth/current-user.decorator.js';
 import { CareLinksService } from '../care-links/care-links.service.js';
-import type { PageQueryDto } from '../lib/page-query.dto.js';
 import { outOfTarget } from '../records/out-of-target.js';
 import type { RecordCreatedEvent } from '../records/record.events.js';
 import { type AnyRecord, HealthRecord } from '../records/record.schema.js';
 import { UsersService } from '../users/users.service.js';
+import type { ListNotificationsQueryDto } from './dto/list-notifications.dto.js';
 import { Notification, type NotificationDocument } from './notification.schema.js';
 
 @Injectable()
@@ -33,12 +33,16 @@ export class NotificationsService {
     );
   }
 
-  /** Uma página dos avisos de quem está logado e quantos são ao todo. */
+  /** Uma página dos avisos de quem está logado e quantos são ao todo com o mesmo filtro. */
   async list(
     user: AuthUser,
-    { page, limit }: PageQueryDto,
+    { status, page, limit }: ListNotificationsQueryDto,
   ): Promise<{ notifications: NotificationDocument[]; total: number }> {
-    const filter = await this.visibleTo(user);
+    const filter = {
+      ...(await this.visibleTo(user)),
+      // O `readAt` não existe até a leitura, e no MongoDB `null` também encontra campo ausente.
+      ...(status && { readAt: status === 'read' ? { $ne: null } : null }),
+    };
 
     const [notifications, total] = await Promise.all([
       this.notificationModel
@@ -50,6 +54,25 @@ export class NotificationsService {
       this.notificationModel.countDocuments(filter),
     ]);
     return { notifications, total };
+  }
+
+  /** Marca como lido. Repetir não muda nada: vale a data da primeira leitura. */
+  async markAsRead(user: AuthUser, id: string): Promise<NotificationDocument> {
+    const notification = await this.notificationModel
+      .findOneAndUpdate(
+        { _id: id, ...(await this.visibleTo(user)) },
+        // O `$min` só grava se o campo não existe ou se a data nova é menor que a gravada.
+        { $min: { readAt: new Date() } },
+        { returnDocument: 'after' },
+      )
+      .populate('patient', 'name');
+    if (!notification) throw new NotFoundException('Aviso não encontrado.');
+    return notification;
+  }
+
+  /** Apaga os avisos de um registro, de todas as pessoas. */
+  async removeByRecord(recordId: string): Promise<void> {
+    await this.notificationModel.deleteMany({ recordId });
   }
 
   /**
