@@ -73,6 +73,16 @@ docker compose down -v              # para o banco e APAGA os dados
 
 O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
 
+## Deploy
+
+A API roda no [Render](https://render.com) e o banco no [MongoDB Atlas](https://www.mongodb.com/atlas), ambos no plano grátis. O [render.yaml](render.yaml) descreve o serviço, e cada commit na `main` é publicado depois que o CI passa.
+
+Para publicar a sua cópia:
+
+1. **Atlas:** crie um cluster grátis em N. Virginia (`us-east-1`) e um usuário de banco com senha gerada e o papel `readWrite` só no banco `health-diary`.
+2. **Render:** em **New → Blueprint**, escolha o repositório e preencha a `MONGO_URL` com o endereço do Atlas, terminando em `/health-diary`. A `JWT_SECRET` é gerada pelo Render.
+3. **Atlas:** em **Network Access**, libere só os IPs de saída do Render, listados no serviço em **Connect → Outbound**. Até lá a API não conecta, e o primeiro deploy pode falhar; depois, repita-o.
+
 ## Endpoints
 
 As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <token>`.

@@ -85,10 +85,10 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 ## Tarefa 3: Configuração do deploy
 
-- [ ] `render.yaml`: serviço web Node, plano `free`, região `virginia`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`; `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, `JWT_SECRET` gerado pelo Render e `MONGO_URL` pedida no painel (`sync: false`).
-- [ ] Testar os comandos de build e de início do `render.yaml` numa cópia limpa do projeto, com `NODE_ENV=production`.
-- [ ] README: seção de deploy.
-- [ ] As seis verificações. Commit: `chore: configuração do deploy no Render`. PR e merge.
+- [x] `render.yaml`: serviço web Node, plano `free`, região `virginia`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`; `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, `JWT_SECRET` gerado pelo Render e `MONGO_URL` pedida no painel (`sync: false`).
+- [x] Testar os comandos de build e de início do `render.yaml` numa cópia limpa do projeto, com `NODE_ENV=production`.
+- [x] README: seção de deploy.
+- [x] As seis verificações. Commit: `chore: configuração do deploy no Render`. PR e merge.
 
 ## Tarefa 4: No ar
 
