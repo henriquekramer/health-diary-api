@@ -120,7 +120,7 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 - [x] `test/sentry.e2e-spec.ts` passa a carregar na mesma ordem: o erro leva a rota, e não o caminho com o id.
 - [x] Implementar. Partida nova em `render.yaml` e `start:prod`.
 - [x] As seis verificações. Commit: `feat: tempos das rotas e do banco no Sentry`. PR e CI verde.
-- [ ] Depois do deploy: conferir um trace no Sentry.
+- [x] Depois do deploy: conferir um trace no Sentry.
 
 ## Pontos de atenção
 

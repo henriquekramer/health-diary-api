@@ -149,7 +149,7 @@ Erros seguem sempre o mesmo formato, e `details` só aparece em erros de valida�
 }
 ```
 
-## Logs e erros
+## Logs, erros e tempos
 
 Cada requisição, menos o health check, gera uma linha de log com método, caminho, status, duração e, quando há login, o id do usuário. Em produção ela sai em JSON; em desenvolvimento, em texto colorido.
 
@@ -157,10 +157,19 @@ Toda resposta traz o cabeçalho `X-Request-Id`. Um erro interno responde 500 com
 
 O Sentry também recebe quanto tempo levaram cada rota e cada operação no banco. As consultas vão só com o formato, com `?` no lugar dos valores, e os caminhos, com `:patientId` no lugar do id.
 
+Para investigar um problema:
+
+1. Peça o `X-Request-Id` da resposta e busque por ele no log. A linha mostra a rota, o status, a duração e o usuário.
+2. **A resposta foi 500?** A linha com a causa tem o mesmo id. No Sentry, busque por `requestId:<id>` para ver o erro e o trecho do código.
+3. **A resposta demorou?** No Sentry, em **Explore → Traces**, procure pela rota e pelo horário: o trace separa o tempo do banco do resto.
+
+Para achar as rotas mais lentas, use a média de `span.duration`, filtre por `is_transaction:true` e agrupe por `transaction`.
+
 ## Estrutura
 
 ```
 src/
+├── instrument.ts    # liga o Sentry antes de a API carregar
 ├── main.ts          # sobe o servidor
 ├── app.module.ts    # módulo raiz: configuração, banco, validação e erros globais
 ├── configure-app.ts # proxy e documentação, iguais na API e nos testes
@@ -173,7 +182,7 @@ src/
 ├── lib/             # funções de apoio
 ├── seed.ts, seed/   # dados fictícios para o banco local
 ├── notifications/   # avisos de valores fora das metas
-├── observability/   # log das requisições e envio de erros
+├── observability/   # log das requisições, erros e tempos no Sentry
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
 ├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas
