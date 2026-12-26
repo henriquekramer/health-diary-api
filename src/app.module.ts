@@ -9,6 +9,7 @@ import { ErrorFilter } from './errors/error.filter.js';
 import { createValidationPipe } from './errors/validation.js';
 import { HealthModule } from './health/health.module.js';
 import { RecordsModule } from './records/records.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -29,6 +30,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     RecordsModule,
     CareLinksModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },

@@ -15,15 +15,25 @@ import { normalizeTimeZone, trim } from '../../lib/transforms.js';
 // Sem esta opção, o PartialType deixaria `null` passar sem validar.
 const REJECT_NULL = { skipNullProperties: false };
 
-// As faixas não se cruzam: a sistólica fica sempre acima da diastólica, e a glicemia alta, da baixa.
+// As faixas não se cruzam: a meta alta fica sempre acima da baixa, e a sistólica, da diastólica.
 class TargetFields {
+  @IsInt()
+  @Min(70)
+  @Max(109)
+  lowSystolic: number;
+
   @IsInt()
   @Min(110)
   @Max(250)
   highSystolic: number;
 
   @IsInt()
-  @Min(50)
+  @Min(30)
+  @Max(69)
+  lowDiastolic: number;
+
+  @IsInt()
+  @Min(70)
   @Max(109)
   highDiastolic: number;
 

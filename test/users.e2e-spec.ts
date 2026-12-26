@@ -129,6 +129,11 @@ describe('Perfil (e2e)', () => {
       { targets: { lowGlucose: null } },
       { targets: { lowGlucose: 100 } },
       { targets: { highSystolic: 130.5 } },
+      // As faixas não se cruzam: a baixa nunca alcança a alta.
+      { targets: { lowSystolic: 110 } },
+      { targets: { highSystolic: 109 } },
+      { targets: { lowDiastolic: 70 } },
+      { targets: { highDiastolic: 69 } },
     ])('recusa %j, que é inválido', async (body) => {
       const { token } = await createUser(app);
 

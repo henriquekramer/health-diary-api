@@ -63,25 +63,28 @@ O CI roda build, tipos, lint, formatação e os dois tipos de teste a cada PR.
 
 As rotas com 🔒 exigem o token do login no cabeçalho `Authorization: Bearer <token>`.
 
-| Método | Rota                                     | O que faz                                                                               |
-| ------ | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| POST   | `/auth/register`                         | Cadastra paciente ou cuidador                                                           |
-| POST   | `/auth/login`                            | Devolve o token, válido por 1 dia                                                       |
-| GET    | `/users/me` 🔒                           | Perfil de quem está logado                                                              |
-| PATCH  | `/users/me` 🔒                           | Edita nome, fuso e metas; muda só o que for enviado                                     |
-| POST   | `/care-links` 🔒                         | Paciente convida um cuidador por e-mail                                                 |
-| GET    | `/care-links` 🔒                         | Paciente vê os convites que enviou; cuidador, os que recebeu                            |
-| POST   | `/care-links/:id/accept`, `/decline` 🔒  | Cuidador aceita ou recusa um convite pendente                                           |
-| POST   | `/care-links/:id/revoke` 🔒              | Paciente cancela o convite ou encerra o acesso                                          |
-| POST   | `/patients/:patientId/records/<type>` 🔒 | Cria um registro; `<type>` é `blood-pressure`, `glucose`, `weight`, `symptom` ou `dose` |
-| GET    | `/patients/:patientId/records` 🔒        | Linha do tempo, do mais recente ao mais antigo                                          |
-| GET    | `/patients/:patientId/records/:id` 🔒    | Mostra um registro                                                                      |
-| DELETE | `/patients/:patientId/records/:id` 🔒    | Apaga um registro                                                                       |
-| GET    | `/health`                                | Saúde da API                                                                            |
-| GET    | `/docs`                                  | Documentação interativa (Swagger)                                                       |
-| GET    | `/docs-json`                             | Documento OpenAPI                                                                       |
+| Método | Rota                                              | O que faz                                                                               |
+| ------ | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| POST   | `/auth/register`                                  | Cadastra paciente ou cuidador                                                           |
+| POST   | `/auth/login`                                     | Devolve o token, válido por 1 dia                                                       |
+| GET    | `/users/me` 🔒                                    | Perfil de quem está logado                                                              |
+| PATCH  | `/users/me` 🔒                                    | Edita nome, fuso e metas; muda só o que for enviado                                     |
+| POST   | `/care-links` 🔒                                  | Paciente convida um cuidador por e-mail                                                 |
+| GET    | `/care-links` 🔒                                  | Paciente vê os convites que enviou; cuidador, os que recebeu                            |
+| POST   | `/care-links/:id/accept`, `/decline` 🔒           | Cuidador aceita ou recusa um convite pendente                                           |
+| POST   | `/care-links/:id/revoke` 🔒                       | Paciente cancela o convite ou encerra o acesso                                          |
+| POST   | `/patients/:patientId/records/<type>` 🔒          | Cria um registro; `<type>` é `blood-pressure`, `glucose`, `weight`, `symptom` ou `dose` |
+| GET    | `/patients/:patientId/records` 🔒                 | Linha do tempo, do mais recente ao mais antigo                                          |
+| GET    | `/patients/:patientId/records/:id` 🔒             | Mostra um registro                                                                      |
+| DELETE | `/patients/:patientId/records/:id` 🔒             | Apaga um registro                                                                       |
+| GET    | `/patients/:patientId/reports/adherence` 🔒       | Doses tomadas, puladas e percentual                                                     |
+| GET    | `/patients/:patientId/reports/out-of-range` 🔒    | Dias com pressão ou glicemia fora das metas                                             |
+| GET    | `/patients/:patientId/reports/weekly-averages` 🔒 | Média por semana do `type` pedido: `weight`, `blood-pressure` ou `glucose`              |
+| GET    | `/health`                                         | Saúde da API                                                                            |
+| GET    | `/docs`                                           | Documentação interativa (Swagger)                                                       |
+| GET    | `/docs-json`                                      | Documento OpenAPI                                                                       |
 
-O paciente lê e escreve os próprios registros. O cuidador com vínculo aceito só lê: criar ou apagar responde 403. Para qualquer outra conta, a resposta é 404. A revogação vale já na requisição seguinte.
+O paciente lê e escreve os próprios registros. O cuidador com vínculo aceito só lê, inclusive os relatórios: criar ou apagar responde 403. Para qualquer outra conta, a resposta é 404. A revogação vale já na requisição seguinte.
 
 `occurredAt` exige o fuso, como em `2026-01-10T08:00:00-03:00`, e é devolvido em UTC.
 
@@ -92,6 +95,8 @@ A linha do tempo responde `{ records, page, limit, total }` e aceita, todos opci
 | `type`          | Só um tipo de registro                                                  |
 | `from`, `to`    | Período em dias (`AAAA-MM-DD`), inclusos, no fuso do perfil do paciente |
 | `page`, `limit` | Página (padrão 1) e registros por página (padrão 20, máximo 100)        |
+
+Os relatórios também aceitam `from` e `to`, com no máximo 366 dias. Sem eles, usam os últimos 30 dias; a resposta sempre informa o período usado. As metas são as atuais do perfil do paciente, e seus valores padrão são só ilustrativos. As semanas começam na segunda-feira.
 
 Erros seguem sempre o mesmo formato, e `details` só aparece em erros de validação:
 
@@ -119,6 +124,7 @@ src/
 ├── health/          # health check
 ├── lib/             # funções de apoio
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
+├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas
 test/                # testes e2e
 ```

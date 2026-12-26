@@ -7,8 +7,14 @@ export type Role = (typeof ROLES)[number];
 /** Limites que dizem quando uma medição está fora da meta. Os padrões são só ilustrativos. */
 @Schema({ _id: false })
 export class Targets {
+  @Prop({ required: true, default: 90 })
+  lowSystolic: number;
+
   @Prop({ required: true, default: 140 })
   highSystolic: number;
+
+  @Prop({ required: true, default: 60 })
+  lowDiastolic: number;
 
   @Prop({ required: true, default: 90 })
   highDiastolic: number;

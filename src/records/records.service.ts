@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
-import { nextDay, startOfDay } from '../lib/days.js';
+import { withinDays } from '../lib/days.js';
 import { UsersService } from '../users/users.service.js';
 import type {
   CreateBloodPressureDto,
@@ -37,11 +37,11 @@ export class RecordsService {
     patientId: string,
     { type, from, to, page, limit }: ListRecordsQueryDto,
   ): Promise<{ records: RecordDocument[]; total: number }> {
-    const filter = {
-      patientId,
-      ...(type && { type }),
-      ...((from || to) && { $expr: await this.withinDays(patientId, from, to) }),
-    };
+    const filter: Record<string, unknown> = { patientId, ...(type && { type }) };
+    if (from || to) {
+      const { timezone } = await this.users.getById(patientId);
+      filter.$expr = withinDays({ from, to }, timezone);
+    }
 
     const [records, total] = await Promise.all([
       this.recordModel
@@ -65,17 +65,5 @@ export class RecordsService {
   async remove(patientId: string, id: string): Promise<void> {
     const { deletedCount } = await this.recordModel.deleteOne({ _id: id, patientId });
     if (deletedCount === 0) throw new NotFoundException('Registro não encontrado.');
-  }
-
-  /** Condição do período. O fim é o começo do dia seguinte, excluído, para pegar o último dia todo. */
-  private async withinDays(patientId: string, from?: string, to?: string) {
-    const { timezone } = await this.users.getById(patientId);
-
-    return {
-      $and: [
-        ...(from ? [{ $gte: ['$occurredAt', startOfDay(from, timezone)] }] : []),
-        ...(to ? [{ $lt: ['$occurredAt', startOfDay(nextDay(to), timezone)] }] : []),
-      ],
-    };
   }
 }

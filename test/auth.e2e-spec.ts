@@ -45,7 +45,9 @@ describe('Contas (e2e)', () => {
         role: 'patient',
         timezone: 'America/Sao_Paulo',
         targets: {
+          lowSystolic: 90,
           highSystolic: 140,
+          lowDiastolic: 60,
           highDiastolic: 90,
           lowGlucose: 70,
           highFastingGlucose: 130,
