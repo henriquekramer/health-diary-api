@@ -83,6 +83,19 @@ export class CareLinksService {
     return link !== null;
   }
 
+  /** Os cuidadores que têm, agora, um vínculo aceito com o paciente. */
+  async caregiverIdsOf(patientId: string): Promise<string[]> {
+    const links = await this.careLinkModel.find({ patientId, status: 'accepted' });
+    return this.users.idsByEmails(links.map(({ caregiverEmail }) => caregiverEmail));
+  }
+
+  /** Os pacientes com quem o cuidador tem, agora, um vínculo aceito. */
+  async patientIdsOf(caregiverId: string): Promise<string[]> {
+    const { email } = await this.users.getById(caregiverId);
+    const links = await this.careLinkModel.find({ caregiverEmail: email, status: 'accepted' });
+    return links.map(({ patientId }) => patientId.toString());
+  }
+
   /**
    * Confere o estado e grava numa operação só. Ler antes e gravar depois deixaria um aceite desfazer
    * uma revogação feita no intervalo. Devolve `null` se o vínculo não está em nenhum estado de `from`.

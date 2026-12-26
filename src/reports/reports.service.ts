@@ -4,8 +4,8 @@ import { type AccumulatorOperator, type Model, Types } from 'mongoose';
 import { type Period, resolvePeriod, withinDays } from '../lib/days.js';
 import type { PeriodQueryDto } from '../lib/period-query.dto.js';
 import { round } from '../lib/round.js';
+import { outOfTarget } from '../records/out-of-target.js';
 import { type AnyRecord, HealthRecord } from '../records/record.schema.js';
-import type { Targets } from '../users/user.schema.js';
 import { UsersService } from '../users/users.service.js';
 import type { AverageType, WeeklyAveragesQueryDto } from './dto/report-query.dto.js';
 import type {
@@ -181,17 +181,4 @@ function toAverageDto(average: number | null, count: number): AverageDto | null 
 /** Dentro de um `$group`, conta os registros em que o campo tem aquele valor. */
 function countWhere(field: string, value: string | boolean) {
   return { $sum: { $cond: [{ $eq: [`$${field}`, value] }, 1, 0] } };
-}
-
-/** Cada item é um jeito de estar fora da meta. Só na pressão alta o próprio limite já conta. */
-function outOfTarget(targets: Targets) {
-  return [
-    { type: 'blood-pressure', systolic: { $lt: targets.lowSystolic } },
-    { type: 'blood-pressure', systolic: { $gte: targets.highSystolic } },
-    { type: 'blood-pressure', diastolic: { $lt: targets.lowDiastolic } },
-    { type: 'blood-pressure', diastolic: { $gte: targets.highDiastolic } },
-    { type: 'glucose', value: { $lt: targets.lowGlucose } },
-    { type: 'glucose', fasting: true, value: { $gt: targets.highFastingGlucose } },
-    { type: 'glucose', fasting: false, value: { $gt: targets.highGlucose } },
-  ];
 }
