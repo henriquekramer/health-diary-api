@@ -55,4 +55,16 @@ describe('Documentação (e2e)', () => {
     expect(records).toMatchObject({ type: 'array', items: { oneOf } });
     for (const name of names) expect(body.components.schemas).toHaveProperty(name);
   });
+
+  it('mostra os três formatos de semana', async () => {
+    const { body } = await request(app.getHttpServer()).get('/docs-json').expect(200);
+
+    const { weeks } = body.components.schemas.WeeklyAveragesDto.properties;
+    const names = weeks.items.oneOf.map((schema: { $ref: string }) =>
+      schema.$ref.split('/').at(-1),
+    );
+
+    expect(names).toEqual(['WeightWeekDto', 'BloodPressureWeekDto', 'GlucoseWeekDto']);
+    for (const name of names) expect(body.components.schemas).toHaveProperty(name);
+  });
 });

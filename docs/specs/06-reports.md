@@ -130,7 +130,7 @@ src/reports/reports.module.ts
 **Consome:** `resolvePeriod`, `withinDays`, `round`.
 **Produz:** `ReportsService.weeklyAverages(patientId: string, query: WeeklyAveragesQueryDto): Promise<WeeklyAveragesDto>`
 
-- [ ] Testes em `test/reports.e2e-spec.ts`:
+- [x] Testes em `test/reports.e2e-spec.ts`:
   1. média e contagem de peso e de pressão em duas semanas, com uma casa decimal;
   2. glicemia separa jejum e fora do jejum; sem medição de um deles, vem `null`;
   3. domingo às 23:59 e segunda às 00:00, no fuso do paciente, caem em semanas diferentes;
@@ -138,11 +138,11 @@ src/reports/reports.module.ts
   5. `from` no meio da semana: `weekStart` é a segunda anterior, e os registros de antes de `from` não entram na média;
   6. semana sem registro não aparece; sem registros, `weeks: []`;
   7. `type` ausente, `symptom`, `dose` ou repetido responde 400.
-- [ ] Teste em `test/docs.e2e-spec.ts`: a rota mostra os três formatos de semana.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar com `$dateTrunc`, que sabe achar a segunda-feira no fuso pedido.
-- [ ] README: rotas, parâmetros e módulo. Rodar as seis verificações.
-- [ ] Commit: `feat: relatório de médias por semana`. Push, PR e CI verde.
+- [x] Teste em `test/docs.e2e-spec.ts`: a rota mostra os três formatos de semana.
+- [x] Rodar e ver falhar.
+- [x] Implementar com `$dateTrunc`, que sabe achar a segunda-feira no fuso pedido.
+- [x] README: rotas, parâmetros e módulo. Rodar as seis verificações.
+- [x] Commit: `feat: relatório de médias por semana`. Push, PR e CI verde.
 
 ---
 

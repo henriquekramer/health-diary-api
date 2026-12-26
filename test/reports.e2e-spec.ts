@@ -42,6 +42,10 @@ describe('Relatórios (e2e)', () => {
     return create('dose', { occurredAt, medicationName: 'Losartana', status }, owner);
   }
 
+  function createWeight(value: number, occurredAt: string) {
+    return create('weight', { occurredAt, value });
+  }
+
   function createPressure(systolic: number, diastolic: number, occurredAt = NOON) {
     return create('blood-pressure', { occurredAt, systolic, diastolic });
   }
@@ -221,6 +225,125 @@ describe('Relatórios (e2e)', () => {
     });
   });
 
+  // Em janeiro de 2026, as segundas são 5, 12, 19 e 26.
+  describe('GET /patients/:patientId/reports/weekly-averages', () => {
+    function averages(type: string, period: object = january) {
+      return report('weekly-averages', { ...period, type });
+    }
+
+    it('calcula a média de peso de cada semana, da mais antiga à mais recente', async () => {
+      await createWeight(80, '2026-01-13T12:00:00Z');
+      await createWeight(70, '2026-01-05T12:00:00Z');
+      await createWeight(70, '2026-01-07T12:00:00Z');
+      await createWeight(71, '2026-01-09T12:00:00Z');
+
+      await averages('weight')
+        .expect(200)
+        .expect({
+          ...january,
+          type: 'weight',
+          weeks: [
+            { weekStart: '2026-01-05', average: 70.3, count: 3 },
+            { weekStart: '2026-01-12', average: 80, count: 1 },
+          ],
+        });
+    });
+
+    it('calcula a sistólica e a diastólica separadas', async () => {
+      await createPressure(120, 80, '2026-01-05T12:00:00Z');
+      await createPressure(125, 81, '2026-01-06T12:00:00Z');
+
+      await averages('blood-pressure')
+        .expect(200)
+        .expect({
+          ...january,
+          type: 'blood-pressure',
+          weeks: [{ weekStart: '2026-01-05', systolic: 122.5, diastolic: 80.5, count: 2 }],
+        });
+    });
+
+    it('separa a glicemia em jejum e fora dele, com nulo no que faltar', async () => {
+      await createGlucose(90, true, '2026-01-05T12:00:00Z');
+      await createGlucose(95, true, '2026-01-06T12:00:00Z');
+      await createGlucose(150, false, '2026-01-06T15:00:00Z');
+      await createGlucose(160, false, '2026-01-13T15:00:00Z');
+      await createGlucose(100, true, '2026-01-20T12:00:00Z');
+
+      await averages('glucose')
+        .expect(200)
+        .expect({
+          ...january,
+          type: 'glucose',
+          weeks: [
+            {
+              weekStart: '2026-01-05',
+              fasting: { average: 92.5, count: 2 },
+              nonFasting: { average: 150, count: 1 },
+            },
+            {
+              weekStart: '2026-01-12',
+              fasting: null,
+              nonFasting: { average: 160, count: 1 },
+            },
+            {
+              weekStart: '2026-01-19',
+              fasting: { average: 100, count: 1 },
+              nonFasting: null,
+            },
+          ],
+        });
+    });
+
+    it('vira a semana na segunda-feira, no fuso do paciente', async () => {
+      // 23:59:59 de domingo e 00:00 de segunda, em São Paulo.
+      await createWeight(70, '2026-01-12T02:59:59Z');
+      await createWeight(80, '2026-01-12T03:00:00Z');
+
+      const res = await averages('weight').expect(200);
+      expect(res.body.weeks).toEqual([
+        { weekStart: '2026-01-05', average: 70, count: 1 },
+        { weekStart: '2026-01-12', average: 80, count: 1 },
+      ]);
+    });
+
+    it('junta numa semana só os dias dos dois lados da virada do ano', async () => {
+      await createWeight(70, '2025-12-30T12:00:00Z');
+      await createWeight(72, '2026-01-02T12:00:00Z');
+
+      const res = await averages('weight', { from: '2025-12-01', to: '2026-01-31' }).expect(200);
+      expect(res.body.weeks).toEqual([{ weekStart: '2025-12-29', average: 71, count: 2 }]);
+    });
+
+    it('usa só os registros do período, mesmo que a semana comece antes', async () => {
+      await createWeight(60, '2026-01-06T12:00:00Z');
+      await createWeight(70, '2026-01-07T12:00:00Z');
+
+      const res = await averages('weight', { from: '2026-01-07', to: '2026-01-31' }).expect(200);
+      expect(res.body.weeks).toEqual([{ weekStart: '2026-01-05', average: 70, count: 1 }]);
+    });
+
+    it('ignora outros tipos e outro paciente', async () => {
+      const bruno = await createUser(app);
+      await create('weight', { occurredAt: NOON, value: 90 }, bruno);
+      await createGlucose(100, true);
+
+      const res = await averages('weight').expect(200);
+      expect(res.body.weeks).toEqual([]);
+    });
+
+    it.each(['', 'type=symptom', 'type=dose', 'type=weight&type=glucose'])(
+      'recusa a consulta "%s"',
+      async (query) => {
+        const res = await request(app.getHttpServer())
+          .get(`/patients/${ana.user.id}/reports/weekly-averages?${query}`)
+          .set('Authorization', `Bearer ${ana.token}`)
+          .expect(400);
+
+        expect(res.body.error.details[0].path).toBe('type');
+      },
+    );
+  });
+
   describe('período', () => {
     it('usa por padrão os últimos 30 dias, contando hoje', async () => {
       const to = today('America/Sao_Paulo');
@@ -279,25 +402,28 @@ describe('Relatórios (e2e)', () => {
     });
   });
 
-  describe.each(['adherence', 'out-of-range'])('acesso a %s', (name) => {
+  describe.each(['adherence', 'out-of-range', 'weekly-averages'])('acesso a %s', (name) => {
+    // Só as médias usam o `type`; os outros relatórios o ignoram.
+    const query = { ...january, type: 'weight' };
+
     it('abre para o cuidador só enquanto o vínculo está aceito', async () => {
       const { carla, linkId } = await linkCaregiver();
-      await report(name, january, carla).expect(200);
+      await report(name, query, carla).expect(200);
 
       await request(app.getHttpServer())
         .post(`/care-links/${linkId}/revoke`)
         .set('Authorization', `Bearer ${ana.token}`)
         .expect(200);
 
-      await report(name, january, carla).expect(404).expect(patientNotFound);
+      await report(name, query, carla).expect(404).expect(patientNotFound);
     });
 
     it('esconde de quem não tem vínculo', async () => {
       const bruno = await createUser(app);
       const davi = await createUser(app, { role: 'caregiver' });
 
-      await report(name, january, bruno).expect(404).expect(patientNotFound);
-      await report(name, january, davi).expect(404).expect(patientNotFound);
+      await report(name, query, bruno).expect(404).expect(patientNotFound);
+      await report(name, query, davi).expect(404).expect(patientNotFound);
     });
 
     it('exige token', () =>

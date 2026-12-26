@@ -1,13 +1,31 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { type AccumulatorOperator, type Model, Types } from 'mongoose';
 import { type Period, resolvePeriod, withinDays } from '../lib/days.js';
 import type { PeriodQueryDto } from '../lib/period-query.dto.js';
 import { round } from '../lib/round.js';
 import { type AnyRecord, HealthRecord } from '../records/record.schema.js';
 import type { Targets } from '../users/user.schema.js';
 import { UsersService } from '../users/users.service.js';
-import type { AdherenceDto, OutOfRangeDayDto, OutOfRangeDto } from './dto/report.dto.js';
+import type { AverageType, WeeklyAveragesQueryDto } from './dto/report-query.dto.js';
+import type {
+  AdherenceDto,
+  AnyWeekDto,
+  AverageDto,
+  OutOfRangeDayDto,
+  OutOfRangeDto,
+  WeeklyAveragesDto,
+} from './dto/report.dto.js';
+
+type PressureAverages = { systolic: number; diastolic: number; count: number };
+
+/** O `$avg` devolve nulo quando não havia nada para somar. */
+type GlucoseAverages = {
+  fasting: number | null;
+  fastingCount: number;
+  nonFasting: number | null;
+  nonFastingCount: number;
+};
 
 @Injectable()
 export class ReportsService {
@@ -53,7 +71,7 @@ export class ReportsService {
       },
       {
         $group: {
-          _id: { $dateToString: { date: '$occurredAt', format: '%Y-%m-%d', timezone } },
+          _id: dayOf('$occurredAt', timezone),
           bloodPressure: countWhere('type', 'blood-pressure'),
           glucose: countWhere('type', 'glucose'),
         },
@@ -62,6 +80,83 @@ export class ReportsService {
       { $project: { _id: 0, day: '$_id', bloodPressure: 1, glucose: 1 } },
     ]);
     return { ...period, days };
+  }
+
+  /** A média de cada semana com registros do tipo pedido. */
+  async weeklyAverages(
+    patientId: string,
+    { type, from, to }: WeeklyAveragesQueryDto,
+  ): Promise<WeeklyAveragesDto> {
+    const { timezone } = await this.users.getById(patientId);
+    const period = resolvePeriod({ from, to }, timezone);
+    const filter = { ...recordsOf(patientId, period, timezone), type };
+
+    return { ...period, type, weeks: await this.weeksOf(type, filter, timezone) };
+  }
+
+  /** Cada tipo tem os seus valores, e por isso o seu formato de semana. */
+  private async weeksOf(
+    type: AverageType,
+    filter: object,
+    timezone: string,
+  ): Promise<AnyWeekDto[]> {
+    switch (type) {
+      case 'weight': {
+        const weeks = await this.groupByWeek<AverageDto>(filter, timezone, {
+          average: { $avg: '$value' },
+          count: { $sum: 1 },
+        });
+        return weeks.map(({ _id, average, count }) => ({
+          weekStart: _id,
+          average: round(average),
+          count,
+        }));
+      }
+      case 'blood-pressure': {
+        const weeks = await this.groupByWeek<PressureAverages>(filter, timezone, {
+          systolic: { $avg: '$systolic' },
+          diastolic: { $avg: '$diastolic' },
+          count: { $sum: 1 },
+        });
+        return weeks.map(({ _id, systolic, diastolic, count }) => ({
+          weekStart: _id,
+          systolic: round(systolic),
+          diastolic: round(diastolic),
+          count,
+        }));
+      }
+      case 'glucose': {
+        const weeks = await this.groupByWeek<GlucoseAverages>(filter, timezone, {
+          // O `$avg` ignora os nulos: cada média usa só as medições do seu lado.
+          fasting: { $avg: { $cond: ['$fasting', '$value', null] } },
+          fastingCount: countWhere('fasting', true),
+          nonFasting: { $avg: { $cond: ['$fasting', null, '$value'] } },
+          nonFastingCount: countWhere('fasting', false),
+        });
+        return weeks.map(({ _id, fasting, fastingCount, nonFasting, nonFastingCount }) => ({
+          weekStart: _id,
+          fasting: toAverageDto(fasting, fastingCount),
+          nonFasting: toAverageDto(nonFasting, nonFastingCount),
+        }));
+      }
+    }
+  }
+
+  /** Um grupo por semana, com os campos pedidos. O `_id` é a segunda-feira, no fuso do paciente. */
+  private groupByWeek<T>(
+    filter: object,
+    timezone: string,
+    fields: Record<string, AccumulatorOperator>,
+  ): Promise<(T & { _id: string })[]> {
+    const monday = {
+      $dateTrunc: { date: '$occurredAt', unit: 'week', startOfWeek: 'monday', timezone },
+    };
+
+    return this.recordModel.aggregate<T & { _id: string }>([
+      { $match: filter },
+      { $group: { _id: dayOf(monday, timezone), ...fields } },
+      { $sort: { _id: 1 } },
+    ]);
   }
 }
 
@@ -74,8 +169,17 @@ function recordsOf(patientId: string, period: Period, timezone: string) {
   };
 }
 
+/** O dia de uma data naquele fuso, como `2026-01-10`. */
+function dayOf(date: string | object, timezone: string) {
+  return { $dateToString: { date, format: '%Y-%m-%d', timezone } };
+}
+
+function toAverageDto(average: number | null, count: number): AverageDto | null {
+  return average === null ? null : { average: round(average), count };
+}
+
 /** Dentro de um `$group`, conta os registros em que o campo tem aquele valor. */
-function countWhere(field: string, value: string) {
+function countWhere(field: string, value: string | boolean) {
   return { $sum: { $cond: [{ $eq: [`$${field}`, value] }, 1, 0] } };
 }
 
