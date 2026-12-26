@@ -68,6 +68,7 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
 | `src/records/out-of-target.ts` | A regra das metas, tirada de `reports.service.ts` |
 | `src/records/records.service.ts` | Emite ao criar e ao apagar |
 | `src/care-links/care-links.service.ts` | Quem são os cuidadores do paciente e os pacientes do cuidador |
+| `src/lib/page-query.dto.ts` | `page` e `limit`, tirados da linha do tempo |
 | `src/notifications/notification.schema.ts` | Schema e índices |
 | `src/notifications/notifications.listener.ts` | Escuta os eventos |
 | `src/notifications/notifications.service.ts` | Grava, lista, marca e apaga |
@@ -82,7 +83,7 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
 - `outOfTarget(targets: Targets)`, a lista de condições do MongoDB, sem mudança
 - `NotificationsService.notifyIfOutOfTarget(event: RecordCreatedEvent): Promise<void>` e `list(user: AuthUser, query)`
 
-- [ ] Testes em `test/notifications.e2e-spec.ts`:
+- [x] Testes em `test/notifications.e2e-spec.ts`:
   1. pressão alta, pressão baixa e glicemia fora da meta geram um aviso cada, já visível quando a criação responde;
   2. medição dentro da meta, peso, sintoma e dose não geram;
   3. valem as metas do momento: mudar a meta depois não altera a lista;
@@ -90,9 +91,10 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
   5. cada paciente vê só os seus, do mais recente ao mais antigo, com paginação;
   6. com o ouvinte falhando, criar o registro responde 201 e ele fica gravado;
   7. sem token, 401; `page` e `limit` inválidos, 400.
-- [ ] Rodar e ver falhar.
-- [ ] Implementar. Os testes de relatório continuam passando sem mudança.
-- [ ] As seis verificações. Commit: `feat: aviso ao registrar valor fora da meta`.
+- [x] Rodar e ver falhar.
+- [x] Implementar. Os testes de relatório continuam passando sem mudança.
+- [x] O seed apaga também os avisos das contas de demonstração, porque já passa a gerá-los.
+- [x] As seis verificações. Commit: `feat: aviso ao registrar valor fora da meta`.
 
 ## Tarefa 2: Avisos do cuidador
 
@@ -118,7 +120,7 @@ O aviso não traz o valor medido. Quem quiser vê-lo consulta o registro, e essa
   4. aviso de outra pessoa, inexistente ou de vínculo revogado, 404; id malformado, 400;
   5. apagar o registro apaga os avisos de todos, e só os dele.
 - [ ] Teste em `test/seed.e2e-spec.ts`: Ana e Carla têm avisos, e rodar de novo mantém a quantidade.
-- [ ] Rodar e ver falhar. Implementar. O seed também apaga os avisos das contas de demonstração.
+- [ ] Rodar e ver falhar. Implementar.
 - [ ] README e `docs/DESIGN.md`: rotas, módulo, coleção e regra.
 - [ ] As seis verificações. Commit: `feat: marcar avisos como lidos`. PR e CI verde.
 - [ ] Depois do merge e do deploy automático, conferir um aviso na URL pública.

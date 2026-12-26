@@ -1,7 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
+import { getModelToken } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { LoginResponseDto } from '../src/auth/dto/login.dto.js';
+import { Notification } from '../src/notifications/notification.schema.js';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, seed } from '../src/seed/seeder.js';
 import { createTestApp } from './create-test-app.js';
 import { createUser } from './create-user.js';
@@ -29,6 +32,10 @@ describe('Seed (e2e)', () => {
       .send({ email, password: DEMO_PASSWORD })
       .expect(200);
     return res.body;
+  }
+
+  function notificationModel() {
+    return app.get<Model<Notification>>(getModelToken(Notification.name));
   }
 
   function get(path: string, { token }: LoginResponseDto) {
@@ -87,6 +94,8 @@ describe('Seed (e2e)', () => {
     await seed(app);
     const before = await login('ana');
     const first = await get(`/patients/${before.user.id}/records`, before).expect(200);
+    const notificationsBefore = await notificationModel().countDocuments();
+    expect(notificationsBefore).toBeGreaterThan(0);
 
     // Outra conta, com um registro e um convite para a própria Carla.
     const other = await createUser(app);
@@ -108,6 +117,8 @@ describe('Seed (e2e)', () => {
     const second = await get(`/patients/${ana.user.id}/records`, ana).expect(200);
     expect(second.body.total).toBe(first.body.total);
     expect((await get('/care-links', ana).expect(200)).body).toHaveLength(1);
+    // Conta no banco, e não pela API, para enxergar avisos que tenham sobrado das contas antigas.
+    expect(await notificationModel().countDocuments()).toBe(notificationsBefore);
 
     const otherRecords = await get(`/patients/${other.user.id}/records`, other).expect(200);
     expect(otherRecords.body.total).toBe(1);

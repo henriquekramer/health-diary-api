@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service.js';
 import { CareLink } from '../care-links/care-link.schema.js';
 import { CareLinksService } from '../care-links/care-links.service.js';
 import { today } from '../lib/days.js';
+import { Notification } from '../notifications/notification.schema.js';
 import { type AnyRecord, HealthRecord } from '../records/record.schema.js';
 import { RecordsService } from '../records/records.service.js';
 import { User } from '../users/user.schema.js';
@@ -45,12 +46,17 @@ async function removeDemoData(app: INestApplicationContext): Promise<void> {
   const users = app.get<Model<User>>(getModelToken(User.name));
   const records = app.get<Model<AnyRecord>>(getModelToken(HealthRecord.name));
   const careLinks = app.get<Model<CareLink>>(getModelToken(CareLink.name));
+  const notifications = app.get<Model<Notification>>(getModelToken(Notification.name));
 
   const emails = Object.values(DEMO_ACCOUNTS).map(({ email }) => email);
   const accounts = await users.find({ email: { $in: emails } });
   const patientId = { $in: accounts.map(({ _id }) => _id) };
 
   // As contas por último: se algo falhar antes, rodar de novo ainda encontra o que apagar.
-  await Promise.all([records.deleteMany({ patientId }), careLinks.deleteMany({ patientId })]);
+  await Promise.all([
+    records.deleteMany({ patientId }),
+    careLinks.deleteMany({ patientId }),
+    notifications.deleteMany({ patientId }),
+  ]);
   await users.deleteMany({ email: { $in: emails } });
 }

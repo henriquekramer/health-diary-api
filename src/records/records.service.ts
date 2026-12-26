@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { withinDays } from '../lib/days.js';
@@ -11,6 +12,7 @@ import type {
   CreateWeightDto,
 } from './dto/create-record.dto.js';
 import type { ListRecordsQueryDto } from './dto/list-records.dto.js';
+import { RECORD_CREATED, type RecordCreatedEvent } from './record.events.js';
 import { type AnyRecord, HealthRecord, type RecordDocument } from './record.schema.js';
 
 export type NewRecord =
@@ -25,11 +27,18 @@ export class RecordsService {
   constructor(
     @InjectModel(HealthRecord.name) private readonly recordModel: Model<AnyRecord>,
     private readonly users: UsersService,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** O Mongoose escolhe o schema pelo `type` e converte o id e a data para os tipos do banco. */
-  create(patientId: string, record: NewRecord): Promise<RecordDocument> {
-    return this.recordModel.create({ ...record, patientId });
+  async create(patientId: string, record: NewRecord): Promise<RecordDocument> {
+    const created = await this.recordModel.create({ ...record, patientId });
+
+    // Espera quem escuta, para a resposta só sair com tudo gravado. Um erro lá não chega aqui.
+    const event: RecordCreatedEvent = { recordId: created.id, patientId, type: created.type };
+    await this.events.emitAsync(RECORD_CREATED, event);
+
+    return created;
   }
 
   /** Uma página da linha do tempo e quantos registros existem ao todo com os mesmos filtros. */
