@@ -51,11 +51,14 @@ Mais de 366 dias responde 400 no campo `from`, "O período pode ter no máximo 3
 
 | Medição | Fora da meta |
 | --- | --- |
-| Pressão | sistólica **maior ou igual** a `highSystolic`, ou diastólica **maior ou igual** a `highDiastolic` |
+| Pressão baixa | sistólica **menor** que `lowSystolic`, ou diastólica **menor** que `lowDiastolic` |
+| Pressão alta | sistólica **maior ou igual** a `highSystolic`, ou diastólica **maior ou igual** a `highDiastolic` |
 | Glicemia baixa | **menor** que `lowGlucose` |
 | Glicemia alta | **maior** que `highFastingGlucose` em jejum, ou que `highGlucose` fora do jejum |
 
-Uma pressão com os dois valores altos conta uma vez.
+Uma pressão com os dois valores fora da meta conta uma vez.
+
+**Metas de pressão baixa:** `lowSystolic` (padrão 90, de 70 a 109) e `lowDiastolic` (padrão 60, de 30 a 69) entram no perfil nesta fase. Para a alta ficar sempre acima da baixa, `highDiastolic` passa a aceitar de 70 a 109. Contas que já existem usam os valores padrão.
 
 **Semanas:** começam na segunda, no fuso do paciente. `weekStart` é essa segunda, mesmo quando cai antes de `from`; a média usa só os registros do período. Semana sem registro não aparece.
 
@@ -120,6 +123,7 @@ src/reports/reports.module.ts
 - [x] Rodar e ver falhar.
 - [x] Implementar. As metas entram no filtro, antes de agrupar.
 - [x] Commit: `feat: relatório de dias fora das metas`.
+- [x] Incluir as metas de pressão baixa no perfil e no relatório. Commit: `feat: metas de pressão baixa`.
 
 ## Tarefa 3: médias por semana
 

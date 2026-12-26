@@ -1,4 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
+import { getConnectionToken } from '@nestjs/mongoose';
+import { type Connection, Types } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { LoginResponseDto } from '../src/auth/dto/login.dto.js';
@@ -106,13 +108,17 @@ describe('Relatórios (e2e)', () => {
   });
 
   describe('GET /patients/:patientId/reports/out-of-range', () => {
-    // Metas padrão: 140/90, glicemia de 70 a 130 em jejum e até 180 fora dele.
+    // Metas padrão: pressão de 90/60 até antes de 140/90, glicemia de 70 a 130 em jejum e até 180 fora dele.
     it.each([
       [139, 89, 0],
       [140, 89, 1],
       [139, 90, 1],
       // Os dois valores altos são uma medição só.
       [150, 95, 1],
+      [90, 60, 0],
+      [89, 60, 1],
+      [90, 59, 1],
+      [80, 50, 1],
     ])('pressão %d/%d conta %d vez(es)', async (systolic, diastolic, count) => {
       await createPressure(systolic, diastolic);
 
@@ -179,6 +185,20 @@ describe('Relatórios (e2e)', () => {
 
       const res = await report('out-of-range', january).expect(200);
       expect(res.body.days).toEqual([{ day: '2026-01-10', bloodPressure: 1, glucose: 1 }]);
+    });
+
+    it('usa o padrão da pressão baixa em conta criada antes de essa meta existir', async () => {
+      await app
+        .get<Connection>(getConnectionToken())
+        .collection('users')
+        .updateOne(
+          { _id: new Types.ObjectId(ana.user.id) },
+          { $unset: { 'targets.lowSystolic': '', 'targets.lowDiastolic': '' } },
+        );
+      await createPressure(80, 50);
+
+      const res = await report('out-of-range', january).expect(200);
+      expect(res.body.days).toEqual([{ day: '2026-01-10', bloodPressure: 1, glucose: 0 }]);
     });
 
     it('põe o registro perto da meia-noite no dia do fuso do paciente', async () => {

@@ -79,10 +79,12 @@ function countWhere(field: string, value: string) {
   return { $sum: { $cond: [{ $eq: [`$${field}`, value] }, 1, 0] } };
 }
 
-/** Cada item é um jeito de estar fora da meta. Na pressão, o próprio limite já conta. */
+/** Cada item é um jeito de estar fora da meta. Só na pressão alta o próprio limite já conta. */
 function outOfTarget(targets: Targets) {
   return [
+    { type: 'blood-pressure', systolic: { $lt: targets.lowSystolic } },
     { type: 'blood-pressure', systolic: { $gte: targets.highSystolic } },
+    { type: 'blood-pressure', diastolic: { $lt: targets.lowDiastolic } },
     { type: 'blood-pressure', diastolic: { $gte: targets.highDiastolic } },
     { type: 'glucose', value: { $lt: targets.lowGlucose } },
     { type: 'glucose', fasting: true, value: { $gt: targets.highFastingGlucose } },

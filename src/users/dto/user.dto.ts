@@ -2,7 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ROLES, type Role, type Targets, type UserDocument } from '../user.schema.js';
 
 export class TargetsDto {
+  lowSystolic: number;
   highSystolic: number;
+  lowDiastolic: number;
   highDiastolic: number;
   lowGlucose: number;
   highFastingGlucose: number;
@@ -39,7 +41,9 @@ export function toUserDto(user: UserDocument): UserDto {
 
 export function toTargetsDto(targets: Targets): TargetsDto {
   return {
+    lowSystolic: targets.lowSystolic,
     highSystolic: targets.highSystolic,
+    lowDiastolic: targets.lowDiastolic,
     highDiastolic: targets.highDiastolic,
     lowGlucose: targets.lowGlucose,
     highFastingGlucose: targets.highFastingGlucose,

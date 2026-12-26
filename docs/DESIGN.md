@@ -67,7 +67,7 @@ src/reports      relatórios por agregação
 
 **Embutir ou referenciar:** `targets` fica dentro do usuário porque é pequeno e sempre lido com ele. Registros ficam em coleção própria porque crescem sem limite.
 
-**`targets` padrão, editáveis pelo paciente:** pressão alta a partir de 140 sistólica ou 90 diastólica; glicemia baixa abaixo de 70; glicemia alta acima de 130 em jejum ou de 180 fora do jejum.
+**`targets` padrão, editáveis pelo paciente:** pressão baixa abaixo de 90 sistólica ou 60 diastólica; pressão alta a partir de 140 sistólica ou 90 diastólica; glicemia baixa abaixo de 70; glicemia alta acima de 130 em jejum ou de 180 fora do jejum.
 
 ## Rotas
 
