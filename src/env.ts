@@ -17,6 +17,8 @@ export const envSchema = z.object({
     .refine(hasDatabaseName, 'Informe o nome do banco no fim da URL.'),
   // Assina os tokens: quem a conhece consegue se passar por qualquer usuário.
   JWT_SECRET: z.string().min(32),
+  // Endereço do projeto no Sentry. Vazia ou ausente, nenhum erro é enviado.
+  SENTRY_DSN: z.preprocess((value) => value || undefined, z.httpUrl().optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

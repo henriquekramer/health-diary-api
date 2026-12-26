@@ -13,7 +13,7 @@ Em construção, por fases. O domínio, as regras e as fases estão em [docs/DES
 
 > No plano grátis do Render, a API hiberna após 15 minutos sem uso. A primeira requisição depois disso pode levar cerca de um minuto.
 
-**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Mongoose · class-validator · Swagger · Zod (variáveis de ambiente) · Vitest + Supertest · GitHub Actions · Render · MongoDB Atlas.
+**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Mongoose · class-validator · Swagger · Zod (variáveis de ambiente) · Pino · Sentry · Vitest + Supertest · GitHub Actions · Render · MongoDB Atlas.
 
 ## Rodando localmente
 
@@ -38,6 +38,7 @@ Validadas em [src/env.ts](src/env.ts): a API não sobe com valor inválido.
 | `NODE_ENV`         | não         | `development` | `development`, `test` ou `production`                                                                 |
 | `PORT`             | não         | `3000`        | Porta HTTP                                                                                            |
 | `TRUST_PROXY_HOPS` | não         | `0`           | Quantos proxies há na frente da API, de 0 a 10. Define de onde vem o IP usado no limite de tentativas |
+| `SENTRY_DSN`       | não         | —             | Endereço do projeto no Sentry, para receber os erros internos. Sem ela, eles ficam só no log          |
 
 ### Scripts
 
@@ -89,6 +90,7 @@ Para publicar a sua cópia:
 1. **Atlas:** crie um cluster grátis em N. Virginia (`us-east-1`) e um usuário de banco com senha gerada e o papel `readWrite` só no banco `health-diary`.
 2. **Render:** em **New → Blueprint**, escolha o repositório e preencha a `MONGO_URL` com o endereço do Atlas, terminando em `/health-diary`. A `JWT_SECRET` é gerada pelo Render.
 3. **Atlas:** em **Network Access**, libere só os IPs de saída do Render, listados no serviço em **Connect → Outbound**. Até lá a API não conecta, e o primeiro deploy pode falhar; depois, repita-o.
+4. **Sentry (opcional):** crie um projeto e cadastre o endereço dele (DSN) no serviço do Render, em **Environment**, como `SENTRY_DSN`.
 
 ## Endpoints
 
@@ -147,6 +149,12 @@ Erros seguem sempre o mesmo formato, e `details` só aparece em erros de valida�
 }
 ```
 
+## Logs e erros
+
+Cada requisição, menos o health check, gera uma linha de log com método, caminho, status, duração e, quando há login, o id do usuário. Em produção ela sai em JSON; em desenvolvimento, em texto colorido.
+
+Toda resposta traz o cabeçalho `X-Request-Id`. Um erro interno responde 500 com mensagem genérica, e a causa vai para o log e, se configurado, para o Sentry, com o mesmo id. Senhas, tokens, nomes, e-mails e medições não saem da API por nenhum dos dois.
+
 ## Estrutura
 
 ```
@@ -163,6 +171,7 @@ src/
 ├── lib/             # funções de apoio
 ├── seed.ts, seed/   # dados fictícios para o banco local
 ├── notifications/   # avisos de valores fora das metas
+├── observability/   # log e envio de erros, sem dados sensíveis
 ├── records/         # registros de saúde, uma coleção para os cinco tipos
 ├── reports/         # relatórios calculados pelo MongoDB
 └── users/           # usuários, perfil e metas

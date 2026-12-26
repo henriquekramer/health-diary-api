@@ -64,6 +64,7 @@ O id do usuário e os ids no caminho entram no log, porque sem eles não dá par
 | `src/observability/safe-error.ts` | `toSafeError` |
 | `src/observability/error-reporter.ts` | Relata o erro ao log e ao Sentry |
 | `src/observability/sentry.ts` | Configuração do Sentry |
+| `src/observability/crash.ts` | Relata o erro que derruba a API antes de encerrar |
 | `src/observability/observability.module.ts` | Módulo global com o `ErrorReporter` |
 | `src/main.ts`, `src/app.module.ts`, `src/env.ts` | Ligam as peças e a variável nova |
 | `src/errors/error.filter.ts`, `src/notifications/notifications.listener.ts` | Passam a usar o `ErrorReporter` |
@@ -101,15 +102,16 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 
 **Produz:** `initSentry(dsn: string)`; `SENTRY_DSN` em `envSchema`, opcional.
 
-- [ ] Testes em `test/sentry.e2e-spec.ts`, com o envio trocado por uma lista em memória:
+- [x] Testes em `test/sentry.e2e-spec.ts`, com o envio trocado por uma lista em memória:
   1. um 500 envia um evento com `requestId`, tipo e pilha;
   2. 4xx não envia;
   3. ao registrar uma pressão que falha, o evento não traz senha, token, e-mail, nome, valores nem ids de usuário;
   4. sem `SENTRY_DSN`, nada é enviado.
-- [ ] Rodar e ver falhar. Implementar.
-- [ ] `render.yaml`, `.env.example`, README e `docs/DESIGN.md` (stack, módulos, regras e fases).
-- [ ] As seis verificações. Commit: `feat: erros internos no Sentry`. PR e CI verde.
-- [ ] **No painel, antes do merge:** criar a conta e o projeto no Sentry e cadastrar a `SENTRY_DSN` no Render.
+- [x] Teste em `src/observability/crash.spec.ts`: um erro fora de requisição é relatado, enviado e só então a API encerra. Sem isso, o Node escreve a mensagem original no log.
+- [x] Rodar e ver falhar. Implementar.
+- [x] `render.yaml`, `.env.example`, README e `docs/DESIGN.md` (stack, módulos, regras e fases).
+- [x] As seis verificações. Commit: `feat: erros internos no Sentry`. PR e CI verde.
+- [x] **No painel, antes do merge:** criar a conta e o projeto no Sentry e cadastrar a `SENTRY_DSN` no Render.
 - [ ] Depois do deploy: conferir uma linha no log do Render e o `X-Request-Id` na URL pública.
 
 ## Pontos de atenção

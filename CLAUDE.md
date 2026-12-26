@@ -9,6 +9,7 @@ API REST de diário de saúde com NestJS e MongoDB. Leia [docs/DESIGN.md](docs/D
 - Variáveis de ambiente só pelo `ConfigService`; nunca `process.env` direto. Nova variável: atualizar `.env.example`.
 - Toda rota exige token (guard global). Rota aberta precisa de `@Public()`; o usuário logado vem de `@CurrentUser()`.
 - Respostas montadas campo a campo em um DTO (`toUserDto`); nunca devolver o documento do Mongoose.
+- Erro interno só pelo `ErrorReporter`, que limpa os dados antes do log e do Sentry. Nunca escrever dado pessoal ou medição em log ou em mensagem de erro.
 - Rotas com `:patientId` usam o `PatientAccessGuard`, e toda busca filtra por `patientId` além do id. O módulo da rota importa o `CareLinksModule`.
 - O cuidador só entra em rota marcada com `@CaregiverCanRead()`, que é só para leitura. Rota de um papel só: `@Roles('patient')`.
 - Referência a outro documento no schema: `SchemaTypes.ObjectId`. Com `Types.ObjectId`, o id é gravado como texto.
