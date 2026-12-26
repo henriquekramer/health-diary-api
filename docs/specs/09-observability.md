@@ -47,13 +47,13 @@ O id do usuário e os ids no caminho entram no log, porque sem eles não dá par
 - **Sentry com a coleta desligada.** A versão 11 envia por padrão o corpo das requisições. No teste feito para este plano, a pressão registrada saiu para fora. Aqui, `dataCollection` fica toda desligada e só entram as integrações necessárias.
 - **Um lugar só para relatar erros:** `ErrorReporter`, usado pelo filtro de erros e pelo ouvinte dos avisos. Hoje, a falha de um aviso só aparece no log.
 - **`SENTRY_DSN` opcional:** sem ela, nada é enviado. É assim em desenvolvimento e nos testes.
-- **Só erros, sem medir tempo de rotas (tracing) no Sentry.** O log já traz a duração de cada requisição.
+- **Tempos (tracing) numa segunda etapa:** a tarefa 4. O log já traz a duração de cada requisição; o Sentry mostra onde ela foi gasta.
 - **O id é sempre gerado pela API.** Aceitar um enviado por quem chama permitiria forjar ou repetir ids.
 - **`--enable-source-maps` na partida:** os erros apontam para a linha do `.ts`, e não do código compilado.
 
 **Limitações aceitas:** a mensagem de um erro vai inteira para o log e o Sentry, e a de um erro do banco pode trazer o valor recusado. Os DTOs barram esses valores antes, então só um defeito no código levaria a isso; limpar cada mensagem não compensa a complexidade. O Render guarda os logs por 7 dias no plano atual. Uma falha antes de a API terminar de subir aparece só no log do Render, não no Sentry.
 
-**Fora desta fase:** métricas, gráficos e tracing.
+**Fora desta fase:** métricas e gráficos.
 
 ## Arquivos
 
@@ -108,6 +108,19 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 - [x] As seis verificações. Commit: `feat: erros internos no Sentry`. PR e CI verde.
 - [x] **No painel, antes do merge:** criar a conta e o projeto no Sentry e cadastrar a `SENTRY_DSN` no Render.
 - [ ] Depois do deploy: conferir uma linha no log do Render e o `X-Request-Id` na URL pública.
+
+## Tarefa 4: Tempos no Sentry
+
+**Produz:** `src/instrument.ts`, carregado com `node --import` antes da API. O Sentry só mede o Express e o Mongoose se já estiver ligado quando eles são carregados.
+
+- [x] Testes em `test/tracing.e2e-spec.ts`, com a API carregada depois do Sentry, como em produção:
+  1. um registro mede a requisição, a rota e as operações no banco, no mesmo trace;
+  2. nada pessoal, nenhum id e nenhum valor de consulta sai;
+  3. `/health` e os middlewares ficam de fora.
+- [x] `test/sentry.e2e-spec.ts` passa a carregar na mesma ordem: o erro leva a rota, e não o caminho com o id.
+- [x] Implementar. Partida nova em `render.yaml` e `start:prod`.
+- [x] As seis verificações. Commit: `feat: tempos das rotas e do banco no Sentry`. PR e CI verde.
+- [ ] Depois do deploy: conferir um trace no Sentry.
 
 ## Pontos de atenção
 

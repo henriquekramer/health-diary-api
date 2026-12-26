@@ -6,7 +6,7 @@ API REST de diário de saúde com NestJS e MongoDB. Leia [docs/DESIGN.md](docs/D
 
 - Node 24, NestJS 12, projeto ESM: imports relativos terminam em `.js` (`import { AppModule } from './app.module.js'`), mesmo com o arquivo sendo `.ts`.
 - Código e rotas em inglês; mensagens de erro e documentação em português.
-- Variáveis de ambiente só pelo `ConfigService`; nunca `process.env` direto. Nova variável: atualizar `.env.example`.
+- Variáveis de ambiente só pelo `ConfigService`; nunca `process.env` direto. A exceção é o `src/instrument.ts`, que liga o Sentry antes de a API carregar. Nova variável: atualizar `.env.example`.
 - Toda rota exige token (guard global). Rota aberta precisa de `@Public()`; o usuário logado vem de `@CurrentUser()`.
 - Respostas montadas campo a campo em um DTO (`toUserDto`); nunca devolver o documento do Mongoose.
 - Erro interno só pelo `ErrorReporter`, que o leva ao log e ao Sentry. Nunca escrever dado pessoal ou medição em log ou em mensagem de erro.
