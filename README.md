@@ -6,7 +6,14 @@ API REST em que pacientes com condições crônicas registram a própria saúde 
 
 Em construção, por fases. O domínio, as regras e as fases estão em [docs/DESIGN.md](docs/DESIGN.md). Use somente dados fictícios.
 
-**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Mongoose · class-validator · Swagger · Zod (variáveis de ambiente) · Vitest + Supertest · GitHub Actions.
+**No ar:** https://health-diary-api.onrender.com
+
+- Documentação interativa: [`/docs`](https://health-diary-api.onrender.com/docs)
+- Saúde da API: [`/health`](https://health-diary-api.onrender.com/health)
+
+> No plano grátis do Render, a API hiberna após 15 minutos sem uso. A primeira requisição depois disso pode levar cerca de um minuto.
+
+**Stack:** Node 24 · TypeScript · NestJS 12 · MongoDB 8 · Mongoose · class-validator · Swagger · Zod (variáveis de ambiente) · Vitest + Supertest · GitHub Actions · Render · MongoDB Atlas.
 
 ## Rodando localmente
 

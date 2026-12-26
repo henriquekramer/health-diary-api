@@ -20,7 +20,7 @@
 - número baixo demais em produção: pessoas diferentes dividem o mesmo limite;
 - número alto demais: dá para escapar do limite forjando o cabeçalho.
 
-A documentação do Render não informa o número. Ele começa em `1` e é conferido na tarefa 4.
+A documentação do Render não informa o número. Medido na API publicada, é `3`: com `1` e `2`, requisições da mesma origem caíam em contagens diferentes; com `3`, a contagem é uma só, e forjar o cabeçalho não a reinicia. Se o Render mudar o caminho, é preciso medir de novo.
 
 **Seed** (`npm run seed`):
 
@@ -85,7 +85,7 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 ## Tarefa 3: Configuração do deploy
 
-- [x] `render.yaml`: serviço web Node, plano `free`, região `virginia`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`; `NODE_ENV=production`, `TRUST_PROXY_HOPS=1`, `JWT_SECRET` gerado pelo Render e `MONGO_URL` pedida no painel (`sync: false`).
+- [x] `render.yaml`: serviço web Node, plano `free`, região `virginia`, `autoDeployTrigger: checksPass`, `healthCheckPath: /health`; `NODE_ENV=production`, `TRUST_PROXY_HOPS`, `JWT_SECRET` gerado pelo Render e `MONGO_URL` pedida no painel (`sync: false`).
 - [x] Testar os comandos de build e de início do `render.yaml` numa cópia limpa do projeto, com `NODE_ENV=production`.
 - [x] README: seção de deploy.
 - [x] As seis verificações. Commit: `chore: configuração do deploy no Render`. PR e merge.
@@ -94,15 +94,15 @@ A documentação do Render não informa o número. Ele começa em `1` e é confe
 
 Contas, senhas e a `MONGO_URL` são digitadas por quem é dono delas, direto nos painéis.
 
-- [ ] Atlas: projeto e cluster grátis em N. Virginia (`us-east-1`), a mesma região do Render.
-- [ ] Atlas: usuário de banco só para a API, com senha gerada e o papel `readWrite` apenas no banco `health-diary`.
-- [ ] Render: criar o Blueprint a partir do repositório e colar a `MONGO_URL`, terminando em `/health-diary`.
-- [ ] Atlas: liberar só as faixas de IP de saída do Render (**Connect → Outbound**), nunca `0.0.0.0/0`. São divididas com outros clientes da região, então a senha forte continua necessária. O primeiro deploy pode falhar até essa etapa; basta repetir.
-- [ ] Conferir na URL pública: `/health`, `/docs`, cadastro, login, criar, listar e apagar um registro, um relatório, e 404 para outra conta.
-- [ ] Conferir `TRUST_PROXY_HOPS` pelo cabeçalho `X-RateLimit-Remaining`:
+- [x] Atlas: projeto e cluster grátis em N. Virginia (`us-east-1`), a mesma região do Render.
+- [x] Atlas: usuário de banco só para a API, com senha gerada e o papel `readWrite` apenas no banco `health-diary`.
+- [x] Render: criar o Blueprint a partir do repositório e colar a `MONGO_URL`, terminando em `/health-diary`.
+- [x] Atlas: liberar só as faixas de IP de saída do Render (**Connect → Outbound**), nunca `0.0.0.0/0`. São divididas com outros clientes da região, então a senha forte continua necessária. O primeiro deploy pode falhar até essa etapa; basta repetir.
+- [x] Conferir na URL pública: `/health`, `/docs`, cadastro, login, criar, listar e apagar um registro, um relatório, e 404 para outra conta.
+- [x] Conferir `TRUST_PROXY_HOPS` pelo cabeçalho `X-RateLimit-Remaining`:
   1. mudar o `X-Forwarded-For` a cada requisição **não** pode reiniciar a contagem;
   2. outra rede (o celular fora do Wi-Fi) **precisa** ter contagem própria.
-- [ ] README: URL pública e o aviso de que a primeira requisição pode levar cerca de um minuto, porque o plano grátis hiberna após 15 minutos sem uso. Ajustar `TRUST_PROXY_HOPS` se preciso. Segundo PR: `docs: endereço da API`.
+- [x] README: URL pública e o aviso de que a primeira requisição pode levar cerca de um minuto, porque o plano grátis hiberna após 15 minutos sem uso. Ajustar `TRUST_PROXY_HOPS` se preciso. Segundo PR: `docs: endereço da API`.
 
 ## Riscos
 

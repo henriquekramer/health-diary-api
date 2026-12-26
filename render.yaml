@@ -18,9 +18,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Quantos proxies o Render põe na frente da API. Define o IP usado no limite de tentativas.
+      # Quantos proxies há na frente da API. Define o IP usado no limite de tentativas. O Render não
+      # documenta o número: 3 foi medido na API publicada, pelo cabeçalho X-RateLimit-Remaining.
       - key: TRUST_PROXY_HOPS
-        value: 1
+        value: 3
       # O Render gera o valor na criação e o mantém nos próximos deploys.
       - key: JWT_SECRET
         generateValue: true
