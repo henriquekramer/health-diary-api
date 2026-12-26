@@ -29,6 +29,8 @@ export function loggerOptions(nodeEnv: Env['NODE_ENV']): { pinoHttp: Options } {
       serializers: {
         req: ({ id, method, url }) => ({ id, method, path: withoutQuery(url) }),
         res: ({ statusCode }) => ({ statusCode }),
+        // O padrão copiaria todas as propriedades do erro. O `raw` é o erro original, com o nome certo.
+        err: ({ raw, type, message, stack }) => ({ type: raw?.name ?? type, message, stack }),
       },
       // O guard só preenche o usuário depois; o Pino chama de novo no fim da requisição.
       customProps: (req) => {

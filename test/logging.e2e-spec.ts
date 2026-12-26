@@ -1,4 +1,5 @@
 import { Controller, Get, type INestApplication } from '@nestjs/common';
+import { Error as MongooseError } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { Public } from '../src/auth/public.decorator.js';
@@ -11,7 +12,13 @@ class ProbeController {
   @Public()
   @Get('fail')
   fail() {
-    throw new Error('falha proposital');
+    throw new TypeError('falha proposital');
+  }
+
+  @Public()
+  @Get('fail-with-value')
+  failWithValue() {
+    throw new MongooseError.CastError('Number', 'valor-secreto', 'systolic');
   }
 }
 
@@ -129,6 +136,38 @@ describe('Log das requisições (e2e)', () => {
       expect(output).not.toContain(secret);
     }
     expect(output).not.toMatch(/systolic|diastolic/);
+  });
+
+  it('num erro interno, grava também a causa, com o mesmo id', async () => {
+    const res = await request(app.getHttpServer()).get('/probe/fail').expect(500);
+
+    expect(res.body.error.message).toBe('Erro interno do servidor.');
+    const [cause, line, ...others] = logs.map((entry) => JSON.parse(entry));
+    expect(cause).toMatchObject({
+      level: 'error',
+      msg: 'falha proposital',
+      err: { type: 'TypeError', message: 'falha proposital' },
+    });
+    expect(cause.err.stack).toContain('ProbeController.fail');
+    expect(cause.req.id).toBe(line.req.id);
+    expect(cause.req.id).toBe(res.headers['x-request-id']);
+    expect(others).toEqual([]);
+  });
+
+  it('num erro do banco, a causa diz o campo e não o valor', async () => {
+    await request(app.getHttpServer()).get('/probe/fail-with-value').expect(500);
+
+    expect(JSON.parse(logs[0]!).err).toMatchObject({
+      type: 'CastError',
+      message: 'Campo inválido: systolic.',
+    });
+    expect(logs.join('')).not.toContain('valor-secreto');
+  });
+
+  it('num erro de quem chamou, grava só a linha da requisição', async () => {
+    await request(app.getHttpServer()).get('/notifications').expect(401);
+
+    expect(logs).toHaveLength(1);
   });
 
   it('não grava as chamadas ao health check', async () => {

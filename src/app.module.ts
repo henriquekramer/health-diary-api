@@ -12,6 +12,7 @@ import { createValidationPipe } from './errors/validation.js';
 import { HealthModule } from './health/health.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { loggerOptions } from './observability/logger-options.js';
+import { ObservabilityModule } from './observability/observability.module.js';
 import { RecordsModule } from './records/records.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { UsersModule } from './users/users.module.js';
@@ -24,6 +25,7 @@ import { UsersModule } from './users/users.module.js';
       useFactory: (config: ConfigService<Env, true>) =>
         loggerOptions(config.get('NODE_ENV', { infer: true })),
     }),
+    ObservabilityModule,
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({

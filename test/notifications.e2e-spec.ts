@@ -1,8 +1,9 @@
-import { Logger, type INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { LoginResponseDto } from '../src/auth/dto/login.dto.js';
 import { NotificationsService } from '../src/notifications/notifications.service.js';
+import { ErrorReporter } from '../src/observability/error-reporter.js';
 import { createTestApp } from './create-test-app.js';
 import { createUser } from './create-user.js';
 import { resetDatabase } from './reset-database.js';
@@ -140,9 +141,9 @@ describe('Avisos (e2e)', () => {
     });
 
     it('grava o registro mesmo se o aviso falhar', async () => {
-      const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-      const service = app.get(NotificationsService);
-      vi.spyOn(service, 'notifyIfOutOfTarget').mockRejectedValueOnce(new Error('falha'));
+      const report = vi.spyOn(app.get(ErrorReporter), 'report');
+      const error = new Error('falha');
+      vi.spyOn(app.get(NotificationsService), 'notifyIfOutOfTarget').mockRejectedValueOnce(error);
 
       const id = await create('blood-pressure', HIGH);
 
@@ -151,7 +152,7 @@ describe('Avisos (e2e)', () => {
         .set('Authorization', `Bearer ${ana.token}`)
         .expect(200);
       expect((await list().expect(200)).body.total).toBe(0);
-      expect(logged).toHaveBeenCalled();
+      expect(report).toHaveBeenCalledExactlyOnceWith(error);
     });
   });
 
@@ -293,6 +294,19 @@ describe('Avisos (e2e)', () => {
 
     expect(await recordsSeenBy(ana)).toEqual([kept]);
     expect(await recordsSeenBy(carla)).toEqual([kept]);
+  });
+
+  it('apaga o registro mesmo se a limpeza dos avisos falhar', async () => {
+    const report = vi.spyOn(app.get(ErrorReporter), 'report');
+    const error = new Error('falha');
+    vi.spyOn(app.get(NotificationsService), 'removeByRecord').mockRejectedValueOnce(error);
+    const path = `/patients/${ana.user.id}/records/${await create('blood-pressure', HIGH)}`;
+    const server = request(app.getHttpServer());
+
+    await server.delete(path).set('Authorization', `Bearer ${ana.token}`).expect(204);
+
+    await server.get(path).set('Authorization', `Bearer ${ana.token}`).expect(404);
+    expect(report).toHaveBeenCalledExactlyOnceWith(error);
   });
 
   describe('GET /notifications', () => {

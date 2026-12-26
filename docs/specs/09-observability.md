@@ -89,13 +89,13 @@ Pacotes: `nestjs-pino`, `pino-http`, `pino` e `@sentry/node`; em desenvolvimento
 
 **Produz:** `toSafeError(error: unknown): Error`; `ErrorReporter.report(error: unknown): void`.
 
-- [ ] Testes em `src/observability/safe-error.spec.ts`: validação e conversão do Mongoose, erro do MongoDB, erro comum (mensagem mantida), algo que não é `Error`. Nos de banco, o valor não aparece nem na mensagem nem na pilha.
-- [ ] Testes em `test/logging.e2e-spec.ts`:
+- [x] Testes em `src/observability/safe-error.spec.ts`: validação e conversão do Mongoose, erro do MongoDB, erro comum (mensagem mantida), algo que não é `Error`. Nos de banco, o valor não aparece nem na mensagem nem na pilha.
+- [x] Testes em `test/logging.e2e-spec.ts`:
   1. um 500 gera a linha da causa e a da requisição, com o mesmo `req.id`, e a resposta continua genérica;
   2. um 4xx não gera linha de causa.
-- [ ] Ajustar em `test/notifications.e2e-spec.ts` o teste de falha no aviso: o erro passa pelo `ErrorReporter`. Falha ao limpar os avisos também.
-- [ ] Rodar e ver falhar. Implementar.
-- [ ] As seis verificações. Commit: `feat: erros internos no log sem dados sensíveis`.
+- [x] Ajustar em `test/notifications.e2e-spec.ts` o teste de falha no aviso: o erro passa pelo `ErrorReporter`. Falha ao limpar os avisos também.
+- [x] Rodar e ver falhar. Implementar.
+- [x] As seis verificações. Commit: `feat: erros internos no log sem dados sensíveis`.
 
 ## Tarefa 3: Sentry e publicação
 
